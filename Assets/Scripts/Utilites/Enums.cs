@@ -32,3 +32,13 @@ public enum BtLifeTimeState
 {
     Success,Failure,Running
 }
+
+public enum AudioChannelType
+{
+    FX, BGM
+}
+
+public enum AudioVolumeType
+{
+    Master, BGM, FX
+}

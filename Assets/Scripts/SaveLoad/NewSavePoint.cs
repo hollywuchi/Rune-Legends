@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using DG.Tweening;
 
-public class NewSavePoint : MonoBehaviour
+public class NewSavePoint : MonoBehaviour, ISaveable
 {
     public SpriteRenderer lightSprite;
     public Animator anim;
@@ -18,9 +18,26 @@ public class NewSavePoint : MonoBehaviour
 
     void Awake()
     {
-        pos = lightSprite.transform.position;
-        targetPos = pos + new Vector3(0, 0.3f, 0);
-        ResurrectPoint = GameObject.FindGameObjectWithTag("ResurrectPoint").transform.position;
+        if (lightSprite != null)
+        {
+            pos = lightSprite.transform.position;
+            targetPos = pos + new Vector3(0, 0.3f, 0);
+        }
+
+        var resurrectObj = GameObject.FindGameObjectWithTag("ResurrectPoint");
+        ResurrectPoint = resurrectObj != null ? resurrectObj.transform.position : transform.position;
+    }
+
+    private void OnEnable()
+    {
+        ((ISaveable)this).RegisterSaveData();
+    }
+
+    private void OnDisable()
+    {
+        activateSeq?.Kill();
+        activateSeq = null;
+        ((ISaveable)this).UnRegisterSaveData();
     }
     void OnTriggerStay2D(Collider2D collision)
     {
@@ -52,6 +69,7 @@ public class NewSavePoint : MonoBehaviour
                     anim.SetBool("IsActivating", false);
                     isActivated = true;
                     context.ResurrectPoint = ResurrectPoint;
+                    EventBus<SaveDataEvent>.Raise(new SaveDataEvent());
                 });
             }
 
@@ -77,6 +95,38 @@ public class NewSavePoint : MonoBehaviour
         {
             if (context == null) return;
             context.CanRest = false;
+        }
+    }
+
+    private string GetSaveKey()
+    {
+        var def = GetSaveID();
+        if (def != null && !string.IsNullOrEmpty(def.ID))
+            return def.ID;
+
+        return $"SavePoint_{gameObject.scene.name}_{gameObject.name}_{transform.position.x:F2}_{transform.position.y:F2}";
+    }
+
+    public DataDefination GetSaveID()
+    {
+        return GetComponent<DataDefination>();
+    }
+
+    public void GetSaveData(Data data)
+    {
+        data.SetBool(GetSaveKey(), isActivated);
+    }
+
+    public void loadData(Data data)
+    {
+        if (data.TryGetBool(GetSaveKey(), out bool savedActivated) && savedActivated)
+        {
+            isActivated = true;
+            if (lightSprite != null)
+            {
+                lightSprite.color = Color.white;
+                lightSprite.transform.position = targetPos;
+            }
         }
     }
 }

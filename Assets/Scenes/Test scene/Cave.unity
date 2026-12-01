@@ -7095,6 +7095,8 @@ MonoBehaviour:
   playAudioEvent: {fileID: 11400000, guid: f45c16cbe5026ff4ea328b6d1b382431, type: 2}
   audioClip: {fileID: 8300000, guid: 648976c466af5e3448fd9cbab55fe335, type: 3}
   PlayOnEnable: 0
+  audioType: 1
+  volumeScale: 1
 --- !u!4 &1489637627
 Transform:
   m_ObjectHideFlags: 0

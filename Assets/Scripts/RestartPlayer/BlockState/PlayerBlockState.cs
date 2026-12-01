@@ -124,6 +124,18 @@ public class PlayerBlockState : PlayerGroundState
                 type = ParticalEffectType.PerfBlock
             });
             EventBus<BlockCameraShakeEvent>.Raise(new BlockCameraShakeEvent{Force = 0.5f});
+
+            AudioClip parryClip = s.config.parryClip != null ? s.config.parryClip : s.config.blockClip;
+            if (parryClip != null)
+            {
+                EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+                {
+                    clip = parryClip,
+                    volumeScale = s.config.combatSfxVolume,
+                    pitchMin = 0.98f,
+                    pitchMax = 1.02f
+                });
+            }
             
             // 弹反成功！
             // 对攻击者造成架势伤害
@@ -150,6 +162,17 @@ public class PlayerBlockState : PlayerGroundState
                 type = ParticalEffectType.BlockFx
             });
             EventBus<BlockCameraShakeEvent>.Raise(new BlockCameraShakeEvent{Force = 0.2f});
+
+            if (s.config.blockClip != null)
+            {
+                EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+                {
+                    clip = s.config.blockClip,
+                    volumeScale = s.config.combatSfxVolume,
+                    pitchMin = 0.95f,
+                    pitchMax = 1.05f
+                });
+            }
             
             s.postureSystem?.AddPosture(s.config.blockPostureDamage);
 

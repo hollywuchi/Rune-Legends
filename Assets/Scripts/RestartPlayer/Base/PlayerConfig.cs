@@ -52,4 +52,11 @@ public class PlayerConfig : ScriptableObject
     public float sprintBufferTime = 0.15f;
     public float blockBufferTime = 0.15f;
 
+    [Header("战斗音效")]
+    public AudioClip attackClip;
+    public AudioClip blockClip;
+    public AudioClip parryClip;
+    public AudioClip hurtClip;
+    [Range(0f, 1f)] public float combatSfxVolume = 1f;
+
 }

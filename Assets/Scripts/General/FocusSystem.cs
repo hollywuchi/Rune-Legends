@@ -55,4 +55,19 @@ public class FocusSystem : MonoBehaviour
         EventBus<FocusUIChangeEvent>.Raise(new FocusUIChangeEvent()
             { currentFocus = currentFocus, maxFocus = maxFocus });
     }
+
+    /// <summary>
+    /// 直接设置专注值并同步UI（用于读档恢复）
+    /// </summary>
+    public void SetFocus(float focus)
+    {
+        if (config != null && maxFocus <= 0f)
+        {
+            maxFocus = config.maxFocus;
+        }
+
+        currentFocus = maxFocus > 0f ? Mathf.Clamp(focus, 0f, maxFocus) : Mathf.Max(0f, focus);
+        EventBus<FocusUIChangeEvent>.Raise(new FocusUIChangeEvent()
+            { currentFocus = currentFocus, maxFocus = maxFocus });
+    }
 }

@@ -6185,6 +6185,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   audioClip: {fileID: 8300000, guid: f0cbc7dbd5c968d4698e2365278bfac5, type: 3}
   PlayOnEnable: 1
+  audioType: 1
+  volumeScale: 1
 --- !u!4 &1547362257
 Transform:
   m_ObjectHideFlags: 0

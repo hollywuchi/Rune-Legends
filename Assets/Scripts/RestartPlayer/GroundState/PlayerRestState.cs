@@ -19,9 +19,9 @@ public class PlayerRestState : PlayerGroundState
         EventBus<FocusChangeEvent>.Raise(new FocusChangeEvent {isGetFous = true,changeFocusCount = 999});
         // EventBus<HealthChangeEvent>.Raise(new HealthChangeEvent{character = s.character});
         s.character.RestartHealth();
-        
-        //FIXME:这里更像是存档点，之后做存档的时候来做
-        // s.character.resurrectPoint = s.context.ResurrectPoint;
+
+        // 在休息点恢复状态后自动触发存档
+        EventBus<SaveDataEvent>.Raise(new SaveDataEvent());
 
         restIdleTimer = 0f;
 

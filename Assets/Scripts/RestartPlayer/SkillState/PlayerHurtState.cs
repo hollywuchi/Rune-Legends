@@ -21,6 +21,17 @@ public class PlayerHurtState : PlayerState
         // 播放受伤动画
         s.anim.TriggerHurt();
 
+        if (s.config.hurtClip != null)
+        {
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+                clip = s.config.hurtClip,
+                volumeScale = s.config.combatSfxVolume,
+                pitchMin = 0.9f,
+                pitchMax = 1.1f
+            });
+        }
+
         // 冻结输入
         s.inputGate.Freeze(s.config.hurtFreezeDuration);
 

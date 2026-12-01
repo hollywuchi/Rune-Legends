@@ -63,6 +63,12 @@ public class Character : MonoBehaviour
       currentHealth = maxHealth;
       OnHealthChange?.Invoke(currentHealth,maxHealth);
    }
+
+   public void SetHealth(float health)
+   {
+      currentHealth = Mathf.Clamp(health, 0f, maxHealth);
+      OnHealthChange?.Invoke(currentHealth, maxHealth);
+   }
    
    public void HealthChange(float healCount)
    {

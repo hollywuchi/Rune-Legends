@@ -30,6 +30,17 @@ public class PlayerAirAttackState : PlayerAirState
         s.motor.CaptureOriginalGravity();
         s.motor.GravityScale = GravityScale;
 
+        if (s.config.attackClip != null)
+        {
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+                clip = s.config.attackClip,
+                volumeScale = s.config.combatSfxVolume,
+                pitchMin = 0.95f,
+                pitchMax = 1.05f
+            });
+        }
+
     }
 
     public override Transition LogicUpdate()

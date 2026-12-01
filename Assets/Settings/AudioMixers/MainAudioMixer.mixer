@@ -65,6 +65,10 @@ AudioMixerController:
   m_ExposedParameters:
   - guid: 9d5153ae6a36a8b438f2a0017de53206
     name: MasterVolume
+  - guid: 3e67ba7c5d8950f489ba92bfd305b0e9
+    name: BGMVolume
+  - guid: f9ddd46842de40d428e7f685175a3663
+    name: FXVolume
   m_AudioMixerGroupViews:
   - guids:
     - ac6428b5eff6a754c9b7b2e2bd77fea1
@@ -91,7 +95,7 @@ AudioMixerGroupController:
   m_Effects:
   - {fileID: 24400004}
   m_UserColorIndex: 0
-  m_Mute: 1
+  m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
 --- !u!244 &24400004

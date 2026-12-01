@@ -36,6 +36,17 @@ public class PlayerAirDownAttackState : PlayerAirState
         // 下劈时给予轻微向下初速度
         s.motor.SetVelocityY(-2f);
 
+        if (s.config.attackClip != null)
+        {
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+                clip = s.config.attackClip,
+                volumeScale = s.config.combatSfxVolume,
+                pitchMin = 0.95f,
+                pitchMax = 1.05f
+            });
+        }
+
     }
 
     public override Transition LogicUpdate()

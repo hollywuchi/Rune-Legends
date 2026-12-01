@@ -12,6 +12,8 @@ public class BOSSTimeLine : MonoBehaviour
     public BehaviorTreeRunner beRunner;
     private CinemachineBrain cameraBrain;
 
+    public AudioClip bossBGM;
+
     private void Awake()
     {
         if (cameraBrain == null)
@@ -60,5 +62,20 @@ public class BOSSTimeLine : MonoBehaviour
     {
         if (beRunner == null) return;
         beRunner.isInto = true;
+    }
+
+    public void PlayBossBGM()
+    {
+        EventBus<PlayBGMEvent>.Raise(new PlayBGMEvent
+        {
+            clip = bossBGM,
+            volumeScale = 1,
+            fadeDuration = 0.8f
+        });
+    }
+
+    public void StopCurrentBGM()
+    {
+        EventBus<StopBGMEvent>.Raise(new StopBGMEvent { fadeDuration = 0.8f });
     }
 }

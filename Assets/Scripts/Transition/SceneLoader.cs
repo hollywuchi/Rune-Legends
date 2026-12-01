@@ -29,6 +29,7 @@ public class SceneLoader : MonoBehaviour, ISaveable
     bool isLoading;
 
     public float fadeduration; // 等待的时间
+    public bool IsInMenu => currentLoadedScene == null || currentLoadedScene.sceneType == SceneType.Menu;
     #endregion
     private void Awake()
     {
@@ -48,11 +49,6 @@ public class SceneLoader : MonoBehaviour, ISaveable
             posToGo = menuPosition,
             fadeScreen = true
         });
-        // sceneLoadEventBinding = new EventBinding<SceneLoadEvent>()
-        // EventBinding<SceneLoadEvent>
-        // NOTICE：存档系统已被关闭
-        // ISaveable saveable = this;
-        // saveable.RegisterSaveData();
     }
 
     // void Update()
@@ -74,15 +70,17 @@ public class SceneLoader : MonoBehaviour, ISaveable
         EventBus<NewGameEvent>.Register(newGameEventBinding);
         EventBus<BackToMenuEvent>.Register(backToMenuEventBinding);
 
+        ISaveable saveable = this;
+        saveable.RegisterSaveData();
     }
     private void OnDisable()
     {
         EventBus<SceneLoadEvent>.Deregister(sceneLoadEventBinding);
         EventBus<NewGameEvent>.Deregister(newGameEventBinding);
         EventBus<BackToMenuEvent>.Deregister(backToMenuEventBinding);
-        // NOTICE：存档系统已被关闭
-        // ISaveable saveable = this;
-        // saveable.UnRegisterSaveData();
+
+        ISaveable saveable = this;
+        saveable.UnRegisterSaveData();
     }
 
 
@@ -199,20 +197,30 @@ public class SceneLoader : MonoBehaviour, ISaveable
 
     public void GetSaveData(Data data)
     {
-        data.SaveGameScene(currentLoadedScene);
+        if (!IsInMenu)
+        {
+            data.SaveGameScene(currentLoadedScene);
+        }
     }
 
     public void loadData(Data data)
     {
-        var playerID = playerPos.GetComponent<DataDefination>().ID;
-        if (data.characterPosDic.ContainsKey(playerID))
-        {
-            SceneToLoad = data.GetSaveScene();
-            var posToGo = data.characterPosDic[playerID];
+        if (!data.HasSavedScene())
+            return;
 
-            // NOTICE:这里缺少一个事件引用
-            // SceneLoadEventSO.RaiseLoadRequestEvent(SceneToLoad, posToGo, true);
-        }
+        GameSceneSO savedScene = data.GetSaveScene();
+        if (savedScene == null)
+            return;
+
+        string playerID = Player.GetSaveIDString(playerPos);
+        Vector3 posToGo = data.TryGetPosition(playerID, out var savedPos) ? savedPos : firstPosition;
+
+        EventBus<SceneLoadEvent>.Raise(new SceneLoadEvent
+        {
+            LocationToLoad = savedScene,
+            posToGo = posToGo,
+            fadeScreen = true
+        });
     }
     #endregion
 }

@@ -29,6 +29,17 @@ public class PlayerAttackState : PlayerGroundState
         // 攻击时减速
         s.motor.SetVelocityX(0f);
 
+        if (s.config.attackClip != null)
+        {
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+                clip = s.config.attackClip,
+                volumeScale = s.config.combatSfxVolume,
+                pitchMin = 0.95f,
+                pitchMax = 1.05f
+            });
+        }
+
         // 确保底层 Base Layer 回到 Idle，避免从跑步切入攻击时底层动画卡在跑步状态
         // s.anim.SetBreak();
 

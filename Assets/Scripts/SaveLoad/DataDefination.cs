@@ -9,14 +9,28 @@ public class DataDefination : MonoBehaviour
     public PersistentType persistentType;
     public string ID;               //将生成的ID显示出来
 
-    void OnValidate()
+    private void Awake()
+    {
+        EnsureID();
+    }
+
+    private void OnValidate()
     {
         if (persistentType == PersistentType.readwrite)
         {
-            if (ID == string.Empty)
-            {
-                ID = System.Guid.NewGuid().ToString(); //mono为我们写好的方法，可以直接生成一个随机的GUID
-            }
+            EnsureID();
+        }
+        else if (persistentType == PersistentType.DoNotPersis)
+        {
+            ID = string.Empty;
+        }
+    }
+
+    private void EnsureID()
+    {
+        if (persistentType == PersistentType.readwrite && string.IsNullOrEmpty(ID))
+        {
+            ID = System.Guid.NewGuid().ToString(); // mono为我们写好的方法，可以直接生成一个随机的GUID
         }
     }
 }

@@ -35,6 +35,18 @@ public class UImanager : MonoBehaviour
     void Awake()
     {
         SettingButton.onClick.AddListener(TogglePausePanle);    //添加一个监听
+        if (AudioSlider != null)
+        {
+            AudioSlider.onValueChanged.AddListener(OnAudioSliderChanged);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (AudioSlider != null)
+        {
+            AudioSlider.onValueChanged.RemoveListener(OnAudioSliderChanged);
+        }
     }
     private void OnEnable()
     {
@@ -83,7 +95,19 @@ public class UImanager : MonoBehaviour
 
     private void OnSync(SynuEvent e)
     {
-        AudioSlider.value = e.count;
+        if (AudioSlider != null)
+        {
+            AudioSlider.SetValueWithoutNotify(e.count);
+        }
+    }
+
+    private void OnAudioSliderChanged(float value)
+    {
+        EventBus<VolumeChangeEvent>.Raise(new VolumeChangeEvent
+        {
+            volumeType = AudioVolumeType.Master,
+            normalizedVolume = value
+        });
     }
 
     public void TogglePausePanle()

@@ -4,8 +4,9 @@ using System.Collections;
 using UnityEngine.SceneManagement;
 using System;
 
-public class Player : MonoBehaviour
+public class Player : MonoBehaviour, ISaveable
 {
+    public const string DefaultSaveID = "Player";
     public InputManager inputActions;
     // private Transform telePoint => GetComponent<Transform>().Find("ClimbPoint");
 
@@ -103,6 +104,8 @@ public class Player : MonoBehaviour
 
         character.OnHurt += PlayerHurt;
         character.OnDeath += PlayerDeath;
+
+        ((ISaveable)this).RegisterSaveData();
     }
 
     private void Start()
@@ -122,6 +125,8 @@ public class Player : MonoBehaviour
 
         character.OnHurt -= PlayerHurt;
         character.OnDeath -= PlayerDeath;
+
+        ((ISaveable)this).UnRegisterSaveData();
     }
 
     private void Update()
@@ -411,4 +416,81 @@ public class Player : MonoBehaviour
         var lightCutState = stateMachine.currentState as PlayerLightCutState;
         lightCutState?.LightCutMove(cutForce);
     }
+
+    #region 存档系统接口实现
+    public static string GetSaveIDString(Transform playerTransform)
+    {
+        if (playerTransform != null &&
+            playerTransform.TryGetComponent<DataDefination>(out var def) &&
+            !string.IsNullOrEmpty(def.ID))
+        {
+            return def.ID;
+        }
+        return DefaultSaveID;
+    }
+
+    public DataDefination GetSaveID()
+    {
+        return GetComponent<DataDefination>();
+    }
+
+    public void GetSaveData(Data data)
+    {
+        string id = GetSaveIDString(transform);
+        data.SetPosition(id, transform.position);
+        data.SetPosition(id + "_ResurrectPoint", context.ResurrectPoint);
+
+        if (character != null)
+            data.SetHealth(id, character.currentHealth);
+
+        if (focusSystem != null)
+            data.SetFloat(id + "_Focus", focusSystem.currentFocus);
+
+        data.SetFloat(id + "_Facing", context.FacingDirection);
+    }
+
+    public void loadData(Data data)
+    {
+        string id = GetSaveIDString(transform);
+
+        context.Reset();
+        inputGate.Freeze(0f);
+        inputActions.Enable();
+        stateMachine.currentState?.Exit();
+
+        if (data.TryGetPosition(id, out var savedPos))
+        {
+            transform.position = savedPos;
+            if (motor != null)
+            {
+                motor.SetVelocity(Vector2.zero);
+                motor.Teleport(savedPos);
+            }
+        }
+
+        if (data.TryGetPosition(id + "_ResurrectPoint", out var resurrectPos))
+        {
+            context.ResurrectPoint = resurrectPos;
+        }
+
+        if (character != null && data.TryGetHealth(id, out var savedHealth))
+        {
+            character.SetHealth(savedHealth);
+        }
+
+        if (focusSystem != null && data.TryGetFloat(id + "_Focus", out var savedFocus))
+        {
+            focusSystem.SetFocus(savedFocus);
+        }
+
+        if (data.TryGetFloat(id + "_Facing", out var savedFacing))
+        {
+            int dir = savedFacing >= 0f ? 1 : -1;
+            context.SetFacingDirection(dir);
+            transform.rotation = Quaternion.Euler(0f, dir > 0 ? 0f : 180f, 0f);
+        }
+
+        stateMachine.Initialize(PlayerStateId.Idle);
+    }
+    #endregion
 }

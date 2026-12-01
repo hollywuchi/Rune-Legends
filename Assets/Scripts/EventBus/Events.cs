@@ -89,6 +89,32 @@ public struct SynuEvent : IEvent
     public float count;
 }
 
+public struct PlayBGMEvent : IEvent
+{
+    public AudioClip clip;
+    public float volumeScale;
+    public float fadeDuration;
+}
+
+public struct StopBGMEvent : IEvent
+{
+    public float fadeDuration;
+}
+
+public struct PlayFXEvent : IEvent
+{
+    public AudioClip clip;
+    public float volumeScale;
+    public float pitchMin;
+    public float pitchMax;
+}
+
+public struct VolumeChangeEvent : IEvent
+{
+    public AudioVolumeType volumeType;
+    public float normalizedVolume;
+}
+
 #endregion
 
 #region =========相机震动=========
@@ -106,12 +132,17 @@ public struct HeavyAtkCameraShakeEvent : IEvent
 #endregion
 
 
-/// <summary>
-/// 疑似本地化事件
-/// </summary>
+#region =========存档系统相关=========
+
+public struct SaveDataEvent : IEvent
+{
+}
+
 public struct LoadDataEvent : IEvent
 {
 }
+
+#endregion
 
 #region =========游戏始末相关=========
 

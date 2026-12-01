@@ -33,6 +33,17 @@ public class PlayerAirUpAttackState : PlayerAirState
         // 水平速度归零
         s.motor.SetVelocityX(0f);
 
+        if (s.config.attackClip != null)
+        {
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+                clip = s.config.attackClip,
+                volumeScale = s.config.combatSfxVolume,
+                pitchMin = 0.95f,
+                pitchMax = 1.05f
+            });
+        }
+
     }
 
     public override Transition LogicUpdate()
