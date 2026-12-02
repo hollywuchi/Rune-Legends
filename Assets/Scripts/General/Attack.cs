@@ -5,6 +5,7 @@ public class Attack : MonoBehaviour
 {
    private FocusSystem focusSystem;
    private Collider2D coll;
+   private Player ownerPlayer;
    
    [Header("攻击参数")]
    public int Damage = 1;
@@ -20,15 +21,23 @@ public class Attack : MonoBehaviour
    [Header("专注获取")] 
    public float focusGain;         // 获得专注值
 
+   [Header("命中音效")]
+   public AudioClip[] hitClips;
+   [Range(0f, 1f)] public float hitSfxVolume = 1f;
+   private bool hasPlayedHitSfxThisSwing;
+   private int lastHitClipIndex = -1;
+
    private void Awake()
    {
       focusSystem = GetComponentInParent<FocusSystem>();
       coll = GetComponent<Collider2D>();
+      ownerPlayer = GetComponentInParent<Player>();
    }
 
    private void OnEnable()
    {
       hasShakenThisSwing = false;
+      hasPlayedHitSfxThisSwing = false;
    }
 
    private void OnTriggerEnter2D(Collider2D other)
@@ -54,11 +63,35 @@ public class Attack : MonoBehaviour
          attacker = transform.root.gameObject,
       };
       
-      character.TakeDamage(data);
+      bool didHit = character.TakeDamage(data);
+      if (didHit && !hasPlayedHitSfxThisSwing)
+      {
+         AudioClip[] clips = (hitClips != null && hitClips.Length > 0)
+            ? hitClips
+            : ownerPlayer?.config?.attackHitClips;
+         AudioClip hitClip = PlayerConfig.PickRandomClip(clips, ref lastHitClipIndex);
+         if (hitClip != null)
+         {
+            float volume = (hitClips != null && hitClips.Length > 0)
+               ? hitSfxVolume
+               : (ownerPlayer?.config != null ? ownerPlayer.config.combatSfxVolume : hitSfxVolume);
+            EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+            {
+               clip = hitClip,
+               volumeScale = volume,
+               pitchMin = 0.95f,
+               pitchMax = 1.05f
+            });
+            hasPlayedHitSfxThisSwing = true;
+         }
+      }
       // 同步获取的专注值
       if(focusGain != 0)
          EventBus<FocusChangeEvent>.Raise(new FocusChangeEvent() {changeFocusCount = focusGain,isGetFous = true});
       if (shakeOnHit && !hasShakenThisSwing)
+      {
+         hasShakenThisSwing = true;
          EventBus<HeavyAtkCameraShakeEvent>.Raise(new HeavyAtkCameraShakeEvent{Force = shakeForce});
+      }
    }
 }

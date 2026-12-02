@@ -8,6 +8,7 @@ using UnityEngine;
 public class PlayerHurtState : PlayerState
 {
     private float hurtTimer;
+    private int lastHurtClipIndex = -1;
 
     public PlayerHurtState(PlayerServices s) : base(s) { }
 
@@ -21,11 +22,12 @@ public class PlayerHurtState : PlayerState
         // 播放受伤动画
         s.anim.TriggerHurt();
 
-        if (s.config.hurtClip != null)
+        AudioClip hurtClip = PlayerConfig.PickRandomClip(s.config.hurtClips, ref lastHurtClipIndex);
+        if (hurtClip != null)
         {
             EventBus<PlayFXEvent>.Raise(new PlayFXEvent
             {
-                clip = s.config.hurtClip,
+                clip = hurtClip,
                 volumeScale = s.config.combatSfxVolume,
                 pitchMin = 0.9f,
                 pitchMax = 1.1f

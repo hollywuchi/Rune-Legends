@@ -36,14 +36,14 @@ public class Character : MonoBehaviour
          invincibleTimer -= Time.deltaTime;
    }
 
-   public void TakeDamage(DamageData data)
+   public bool TakeDamage(DamageData data)
    {
-      if(Invincible || currentHealth <= 0) return;
+      if(Invincible || currentHealth <= 0) return false;
 
       // 先询问是否有防御状态拦截这次攻击
       if (OnTryBlockDamage != null && OnTryBlockDamage.Invoke(data))
       {
-         return;
+         return false;
       }
       
       invincibleTimer = invincibleTime;
@@ -56,6 +56,8 @@ public class Character : MonoBehaviour
          OnDeath?.Invoke();
       else
          OnHurt?.Invoke(data);
+
+      return true;
    }
 
    public void RestartHealth()

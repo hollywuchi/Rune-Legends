@@ -53,10 +53,29 @@ public class PlayerConfig : ScriptableObject
     public float blockBufferTime = 0.15f;
 
     [Header("战斗音效")]
-    public AudioClip attackClip;
-    public AudioClip blockClip;
-    public AudioClip parryClip;
-    public AudioClip hurtClip;
+    public AudioClip[] attackSwingClips; // 挥刀/空挥音效（随机）
+    public AudioClip[] attackHitClips;   // 击中敌人音效（随机）
+    public AudioClip[] blockClips;       // 普通弹刀音效（随机）
+    public AudioClip[] parryClips;       // 完美弹刀音效（随机）
+    public AudioClip[] hurtClips;        // 受击音效（随机）
     [Range(0f, 1f)] public float combatSfxVolume = 1f;
+
+    /// <summary>
+    /// 从音效数组中随机抽取一条播放，避免连续两次抽到相同索引。
+    /// </summary>
+    public static AudioClip PickRandomClip(AudioClip[] clips, ref int lastIndex)
+    {
+        if (clips == null || clips.Length == 0) return null;
+        if (clips.Length == 1)
+        {
+            lastIndex = 0;
+            return clips[0];
+        }
+
+        int index = Random.Range(0, clips.Length - 1);
+        if (lastIndex >= 0 && index >= lastIndex) index++;
+        lastIndex = index;
+        return clips[index];
+    }
 
 }

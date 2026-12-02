@@ -289,6 +289,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &37520019
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -799,6 +801,8 @@ MonoBehaviour:
   shakeOnHit: 1
   shakeForce: 0.2
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!1 &116351357
 GameObject:
   m_ObjectHideFlags: 0
@@ -1784,6 +1788,8 @@ MonoBehaviour:
   shakeOnHit: 1
   shakeForce: 0.2
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!1 &299998865
 GameObject:
   m_ObjectHideFlags: 0
@@ -2473,6 +2479,8 @@ MonoBehaviour:
   shakeOnHit: 1
   shakeForce: 2
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!1 &351909169
 GameObject:
   m_ObjectHideFlags: 0
@@ -2823,7 +2831,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 9.5
+  orthographic size: 9
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -3373,7 +3381,7 @@ MonoBehaviour:
   m_Follow: {fileID: 1797461657}
   m_Lens:
     FieldOfView: 34
-    OrthographicSize: 9.5
+    OrthographicSize: 9
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -3696,6 +3704,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &491672921
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -4047,6 +4057,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &593304855
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -5474,6 +5486,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &866578351
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -8167,6 +8181,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 7
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &1423653303
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -10952,7 +10968,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: -1452372239
   m_SortingLayer: 4
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_Sprite: {fileID: 21300000, guid: a50070c5a13d2cc43bef80437ad304df, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0

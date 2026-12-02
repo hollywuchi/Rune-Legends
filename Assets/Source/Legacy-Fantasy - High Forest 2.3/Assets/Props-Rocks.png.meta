@@ -21,7 +21,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -121,6 +121,19 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: iPhone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
@@ -787,15 +800,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props-Rocks_37
+      name: F_DL
       rect:
         serializedVersion: 2
         x: 53
         y: 65
         width: 9
         height: 15
-      alignment: 9
-      pivot: {x: 0, y: 0}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -854,9 +867,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 166
-        y: 65
+        y: 80
         width: 52
-        height: 58
+        height: 43
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -2298,6 +2311,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: F_L
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 65
+        width: 9
+        height: 15
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6bd70125d943e469917499597a1801
+      internalID: -38682091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -2311,6 +2345,8 @@ TextureImporter:
     nameFileIdTable:
       Button_Rock1: 927758703
       Button_Rock2: 1488835490
+      F_DL: -1065318469
+      F_L: -38682091
       Number: -35706041
       Props-Rocks_0: 2105580133
       Props-Rocks_1: 507899959
@@ -2345,7 +2381,6 @@ TextureImporter:
       Props-Rocks_34: 796053745
       Props-Rocks_35: 924205534
       Props-Rocks_36: 664884030
-      Props-Rocks_37: -1065318469
       Props-Rocks_38: -764518811
       Props-Rocks_39: -1684905629
       Props-Rocks_4: 1000169578

@@ -9,6 +9,7 @@ using UnityEngine;
 public class PlayerAirAttackState : PlayerAirState
 {
     private bool isAnimFinished;
+    private int lastSwingClipIndex = -1;
     
     // 空中攻击配置
     private const float GravityScale = 2f;        // 攻击时重力（缓慢下落）
@@ -30,11 +31,12 @@ public class PlayerAirAttackState : PlayerAirState
         s.motor.CaptureOriginalGravity();
         s.motor.GravityScale = GravityScale;
 
-        if (s.config.attackClip != null)
+        AudioClip swingClip = PlayerConfig.PickRandomClip(s.config.attackSwingClips, ref lastSwingClipIndex);
+        if (swingClip != null)
         {
             EventBus<PlayFXEvent>.Raise(new PlayFXEvent
             {
-                clip = s.config.attackClip,
+                clip = swingClip,
                 volumeScale = s.config.combatSfxVolume,
                 pitchMin = 0.95f,
                 pitchMax = 1.05f

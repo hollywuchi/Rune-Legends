@@ -9,6 +9,8 @@ public class PlayerBlockState : PlayerGroundState
     private bool isInParryWindow;
     private bool blockHitAnimPlayed;
     private bool isAnimFinished;
+    private int lastBlockClipIndex = -1;
+    private int lastParryClipIndex = -1;
 
     public PlayerBlockState(PlayerServices s) : base(s) { }
 
@@ -21,6 +23,7 @@ public class PlayerBlockState : PlayerGroundState
         
         s.motor.SetVelocityX(0f);
         s.context.isParry = false;
+        isInParryWindow = false;
         isAnimFinished = false;
 
         s.context.AttackBufferTimer = 0f;
@@ -67,6 +70,7 @@ public class PlayerBlockState : PlayerGroundState
         base.Exit();
         s.anim.SetIsBlocking(false);
         s.context.IsBlocking = false;
+        isInParryWindow = false;
 
         if (s.character != null && s.character.OnTryBlockDamage == HandleBlockDamage)
             s.character.OnTryBlockDamage = null;
@@ -125,7 +129,8 @@ public class PlayerBlockState : PlayerGroundState
             });
             EventBus<BlockCameraShakeEvent>.Raise(new BlockCameraShakeEvent{Force = 0.5f});
 
-            AudioClip parryClip = s.config.parryClip != null ? s.config.parryClip : s.config.blockClip;
+            AudioClip parryClip = PlayerConfig.PickRandomClip(s.config.parryClips, ref lastParryClipIndex)
+                                  ?? PlayerConfig.PickRandomClip(s.config.blockClips, ref lastBlockClipIndex);
             if (parryClip != null)
             {
                 EventBus<PlayFXEvent>.Raise(new PlayFXEvent
@@ -163,11 +168,12 @@ public class PlayerBlockState : PlayerGroundState
             });
             EventBus<BlockCameraShakeEvent>.Raise(new BlockCameraShakeEvent{Force = 0.2f});
 
-            if (s.config.blockClip != null)
+            AudioClip blockClip = PlayerConfig.PickRandomClip(s.config.blockClips, ref lastBlockClipIndex);
+            if (blockClip != null)
             {
                 EventBus<PlayFXEvent>.Raise(new PlayFXEvent
                 {
-                    clip = s.config.blockClip,
+                    clip = blockClip,
                     volumeScale = s.config.combatSfxVolume,
                     pitchMin = 0.95f,
                     pitchMax = 1.05f

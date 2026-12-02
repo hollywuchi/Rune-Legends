@@ -10,6 +10,7 @@ using UnityEngine;
 public class PlayerAirUpAttackState : PlayerAirState
 {
     private bool isAnimFinished;
+    private int lastSwingClipIndex = -1;
     
     // 上劈配置
     private const float UpGravityScale = 2f;         // 上劈时重力（悬停效果）
@@ -33,11 +34,12 @@ public class PlayerAirUpAttackState : PlayerAirState
         // 水平速度归零
         s.motor.SetVelocityX(0f);
 
-        if (s.config.attackClip != null)
+        AudioClip swingClip = PlayerConfig.PickRandomClip(s.config.attackSwingClips, ref lastSwingClipIndex);
+        if (swingClip != null)
         {
             EventBus<PlayFXEvent>.Raise(new PlayFXEvent
             {
-                clip = s.config.attackClip,
+                clip = swingClip,
                 volumeScale = s.config.combatSfxVolume,
                 pitchMin = 0.95f,
                 pitchMax = 1.05f

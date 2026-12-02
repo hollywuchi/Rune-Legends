@@ -45,8 +45,23 @@ MonoBehaviour:
   attackBufferTime: 0.2
   sprintBufferTime: 0.15
   blockBufferTime: 0.15
-  attackClip: {fileID: 8300000, guid: 808717dc54ad1b4468d6357445b4daa5, type: 3}
-  blockClip: {fileID: 8300000, guid: c7c331a4b7a9c2b42b8693137e922152, type: 3}
-  parryClip: {fileID: 8300000, guid: 293a9d834e342e64c99b31c528415a64, type: 3}
-  hurtClip: {fileID: 8300000, guid: 808717dc54ad1b4468d6357445b4daa5, type: 3}
+  attackSwingClips:
+  - {fileID: 8300000, guid: 2e3b743082b91a941a851d8a91879453, type: 3}
+  - {fileID: 8300000, guid: 24c565d3c9527314a99992b84074ad79, type: 3}
+  - {fileID: 8300000, guid: f5d9e201a4e1e654b84b335ab8c2d010, type: 3}
+  - {fileID: 8300000, guid: bbdb4b6df47ecac4c960fb9c02fd3e7e, type: 3}
+  attackHitClips:
+  - {fileID: 8300000, guid: 808717dc54ad1b4468d6357445b4daa5, type: 3}
+  blockClips:
+  - {fileID: 8300000, guid: b09798c500d103a40a3cc581f931d280, type: 3}
+  - {fileID: 8300000, guid: baf21286e133b9f4cacdb395ae886d23, type: 3}
+  - {fileID: 8300000, guid: be8174b3b7cfde149bd657892d919ee3, type: 3}
+  - {fileID: 8300000, guid: 895de7576e6b45e47a1fbd745626be76, type: 3}
+  parryClips:
+  - {fileID: 8300000, guid: 293a9d834e342e64c99b31c528415a64, type: 3}
+  - {fileID: 8300000, guid: 6eafcfb8351544943b52d6dce26deb59, type: 3}
+  - {fileID: 8300000, guid: a3113cf0d5ba31e4c8d5edb8f9a7d58a, type: 3}
+  - {fileID: 8300000, guid: 7d83465689033d349b0808f033c8e78e, type: 3}
+  hurtClips:
+  - {fileID: 8300000, guid: 808717dc54ad1b4468d6357445b4daa5, type: 3}
   combatSfxVolume: 1

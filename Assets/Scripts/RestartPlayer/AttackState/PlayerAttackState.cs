@@ -8,6 +8,7 @@ public class PlayerAttackState : PlayerGroundState
 {
     protected bool isAnimFinished;
     protected bool ComboBuffered;
+    private int lastSwingClipIndex = -1;
 
     // 自动连招窗口配置
     protected virtual float ComboWindowDelay => 0.2f; // 连招窗口打开延迟（秒）
@@ -29,11 +30,12 @@ public class PlayerAttackState : PlayerGroundState
         // 攻击时减速
         s.motor.SetVelocityX(0f);
 
-        if (s.config.attackClip != null)
+        AudioClip swingClip = PlayerConfig.PickRandomClip(s.config.attackSwingClips, ref lastSwingClipIndex);
+        if (swingClip != null)
         {
             EventBus<PlayFXEvent>.Raise(new PlayFXEvent
             {
-                clip = s.config.attackClip,
+                clip = swingClip,
                 volumeScale = s.config.combatSfxVolume,
                 pitchMin = 0.95f,
                 pitchMax = 1.05f

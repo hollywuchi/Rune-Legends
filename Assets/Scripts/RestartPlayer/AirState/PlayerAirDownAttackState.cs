@@ -11,6 +11,7 @@ using UnityEngine;
 public class PlayerAirDownAttackState : PlayerAirState
 {
     private bool isAnimFinished;
+    private int lastSwingClipIndex = -1;
 
     // 下劈配置
     private const float DownGravityScale = 2f;       // 下劈时重力（缓慢下落）
@@ -36,11 +37,12 @@ public class PlayerAirDownAttackState : PlayerAirState
         // 下劈时给予轻微向下初速度
         s.motor.SetVelocityY(-2f);
 
-        if (s.config.attackClip != null)
+        AudioClip swingClip = PlayerConfig.PickRandomClip(s.config.attackSwingClips, ref lastSwingClipIndex);
+        if (swingClip != null)
         {
             EventBus<PlayFXEvent>.Raise(new PlayFXEvent
             {
-                clip = s.config.attackClip,
+                clip = swingClip,
                 volumeScale = s.config.combatSfxVolume,
                 pitchMin = 0.95f,
                 pitchMax = 1.05f

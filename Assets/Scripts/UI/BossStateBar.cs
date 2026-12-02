@@ -175,6 +175,4 @@ public class BossStateBar : MonoBehaviour
     }
 }
 
-// TODO：今天要做BOSS的TimeLine以及更炫酷的出场动画
-// TODO：完善音效音乐系统，
 // TODO：修复存档系统
