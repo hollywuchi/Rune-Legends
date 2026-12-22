@@ -13,6 +13,7 @@ public sealed class PlayerServices
     public Character character;
     public PostureSystem postureSystem;
     public FocusSystem focusSystem;
+    public PlayerFlashController flashController;
     
     
     public PlayerServices(
@@ -25,7 +26,8 @@ public sealed class PlayerServices
         PlayerInputGate inputGate,
         Character character,
         PostureSystem postureSystem,
-        FocusSystem focusSystem)
+        FocusSystem focusSystem,
+        PlayerFlashController flashController = null)
     {
         
         this.config = config;
@@ -38,5 +40,6 @@ public sealed class PlayerServices
         this.character = character;
         this.postureSystem = postureSystem;
         this.focusSystem = focusSystem;
+        this.flashController = flashController;
     }
 }

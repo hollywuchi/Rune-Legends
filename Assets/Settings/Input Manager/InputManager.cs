@@ -126,6 +126,15 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""WakeUp"",
+                    ""type"": ""Button"",
+                    ""id"": ""d43fc72a-ddca-49de-8c26-8c2c880d73e1"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -258,6 +267,28 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Rest"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""97c28db5-6fc2-4b1f-b81e-60e278a47b85"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""WakeUp"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b44b35a2-519b-47fe-b11c-3783bdc93d66"",
+                    ""path"": ""<Gamepad>/leftStick/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""WakeUp"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -573,7 +604,7 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""c3483974-19a7-41ff-8e2d-01712b8ae3db"",
                     ""path"": ""<Keyboard>/f"",
-                    ""interactions"": ""Hold(duration=2.5)"",
+                    ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""LightCut"",
@@ -584,7 +615,7 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""e3f0a2f8-fe02-4d08-893e-33723dd45f53"",
                     ""path"": ""<Gamepad>/buttonNorth"",
-                    ""interactions"": ""Hold(duration=2.5)"",
+                    ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""LightCut"",
@@ -1149,6 +1180,7 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
         m_MoveSystem_Jump = m_MoveSystem.FindAction("Jump", throwIfNotFound: true);
         m_MoveSystem_Sprint = m_MoveSystem.FindAction("Sprint", throwIfNotFound: true);
         m_MoveSystem_Rest = m_MoveSystem.FindAction("Rest", throwIfNotFound: true);
+        m_MoveSystem_WakeUp = m_MoveSystem.FindAction("WakeUp", throwIfNotFound: true);
         // AttackSystem
         m_AttackSystem = asset.FindActionMap("AttackSystem", throwIfNotFound: true);
         m_AttackSystem_Attack = m_AttackSystem.FindAction("Attack", throwIfNotFound: true);
@@ -1260,6 +1292,7 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
     private readonly InputAction m_MoveSystem_Jump;
     private readonly InputAction m_MoveSystem_Sprint;
     private readonly InputAction m_MoveSystem_Rest;
+    private readonly InputAction m_MoveSystem_WakeUp;
     /// <summary>
     /// Provides access to input actions defined in input action map "MoveSystem".
     /// </summary>
@@ -1287,6 +1320,10 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "MoveSystem/Rest".
         /// </summary>
         public InputAction @Rest => m_Wrapper.m_MoveSystem_Rest;
+        /// <summary>
+        /// Provides access to the underlying input action "MoveSystem/WakeUp".
+        /// </summary>
+        public InputAction @WakeUp => m_Wrapper.m_MoveSystem_WakeUp;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1325,6 +1362,9 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
             @Rest.started += instance.OnRest;
             @Rest.performed += instance.OnRest;
             @Rest.canceled += instance.OnRest;
+            @WakeUp.started += instance.OnWakeUp;
+            @WakeUp.performed += instance.OnWakeUp;
+            @WakeUp.canceled += instance.OnWakeUp;
         }
 
         /// <summary>
@@ -1348,6 +1388,9 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
             @Rest.started -= instance.OnRest;
             @Rest.performed -= instance.OnRest;
             @Rest.canceled -= instance.OnRest;
+            @WakeUp.started -= instance.OnWakeUp;
+            @WakeUp.performed -= instance.OnWakeUp;
+            @WakeUp.canceled -= instance.OnWakeUp;
         }
 
         /// <summary>
@@ -1986,6 +2029,13 @@ public partial class @InputManager: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnRest(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "WakeUp" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnWakeUp(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "AttackSystem" which allows adding and removing callbacks.

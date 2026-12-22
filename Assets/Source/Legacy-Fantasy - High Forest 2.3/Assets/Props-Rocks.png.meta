@@ -485,7 +485,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props-Rocks_21
+      name: Rock1
       rect:
         serializedVersion: 2
         x: 224
@@ -1220,7 +1220,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Props-Rocks_60
+      name: NR
       rect:
         serializedVersion: 2
         x: 208
@@ -2192,7 +2192,7 @@ TextureImporter:
         x: 64
         y: 176
         width: 63
-        height: 77
+        height: 48
       alignment: 9
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -2347,6 +2347,7 @@ TextureImporter:
       Button_Rock2: 1488835490
       F_DL: -1065318469
       F_L: -38682091
+      NR: 1401137144
       Number: -35706041
       Props-Rocks_0: 2105580133
       Props-Rocks_1: 507899959
@@ -2365,7 +2366,6 @@ TextureImporter:
       Props-Rocks_19: 143313256
       Props-Rocks_2: -1507566499
       Props-Rocks_20: -343585609
-      Props-Rocks_21: -1295894415
       Props-Rocks_22: -1857160859
       Props-Rocks_23: -638454931
       Props-Rocks_24: 350771302
@@ -2403,7 +2403,6 @@ TextureImporter:
       Props-Rocks_57: -1602574924
       Props-Rocks_59: 1850266423
       Props-Rocks_6: -1236079203
-      Props-Rocks_60: 1401137144
       Props-Rocks_61: 93276419
       Props-Rocks_62: -919493821
       Props-Rocks_63: -1985662251
@@ -2446,6 +2445,7 @@ TextureImporter:
       Props-Rocks_97: -634985321
       Props-Rocks_98: 460047302
       Props-Rocks_99: 1070706912
+      Rock1: -1295894415
       Rock_Menu: 621827952
       code_dislight: 184573750
       code_light: -1593532129

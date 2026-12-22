@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5128008610452352623}
   - component: {fileID: 1083804338693548941}
   - component: {fileID: 5774121116085050290}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: PostureLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,6 +153,8 @@ MonoBehaviour:
   shakeOnHit: 0
   shakeForce: 0
   focusGain: 0
+  hitClips: []
+  hitSfxVolume: 1
 --- !u!60 &6744800064797535351
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -213,7 +215,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6958184884066172578}
   - component: {fileID: 1783468041244022046}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Base-01_yellow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -273,8 +275,8 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1452372239
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_Sprite: {fileID: 198157741, guid: 2850b8fb60e664e4baa4493e6149aed7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -305,7 +307,7 @@ GameObject:
   - component: {fileID: 7714695717227286595}
   - component: {fileID: 2832610266985477632}
   - component: {fileID: 5037265369845185437}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Mushroom
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -367,9 +369,9 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 904739989
-  m_SortingLayer: 5
-  m_SortingOrder: 1
+  m_SortingLayerID: -1584689883
+  m_SortingLayer: 6
+  m_SortingOrder: 7
   m_Sprite: {fileID: -2125036746, guid: 19167d0775b7abe49b8759b18429648d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -415,7 +417,7 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDrag: 0
+  m_LinearDrag: 5
   m_AngularDrag: 0.05
   m_GravityScale: 3
   m_Material: {fileID: 0}
@@ -487,7 +489,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 10
-  CurrentHealth: 0
+  currentHealth: 0
   invincibleTime: 0.1
   isHurt: 0
 --- !u!114 &5224176753329595301
@@ -526,12 +528,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e12d27ba0f23453fbf6e605b1621e697, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  facingRight: 0
   attackFinished: 0
+  facingRight: 0
+  hasSuperArmor: 0
   offset: {x: 5, y: 1.13}
   checkSizeFinding: {x: 8, y: 2.3}
   checkSizeFound: 12
-  maxVerticalDistance: 0
+  maxVerticalDistance: 7
 --- !u!114 &2832610266985477632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -575,5 +578,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65d01c67b462406a9f211640f08bc4ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  isInto: 1
   treeAssets: {fileID: 11400000, guid: f3d4bf90df45c54469f2e76e096e4c60, type: 2}
   _runtimeTree: {fileID: 0}

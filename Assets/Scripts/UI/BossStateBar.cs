@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 跨场景 Boss 状态条 UI 控制器：
-/// 挂载在常驻场景的 BossUI 物体上（保持物体激活以持续监听 EventBus，通过 CanvasGroup 控制显隐与淡入淡出）。
+/// 跨场景 Boss 状态条 UI 视图控制器：
+/// 由 UImanager 统一监听 EventBus 并控制显隐（BossUI 物体默认可保持未激活状态）。
 /// </summary>
 public class BossStateBar : MonoBehaviour
 {
@@ -22,20 +22,11 @@ public class BossStateBar : MonoBehaviour
 
     private CanvasGroup canvasGroup;
     private Character currentBoss;
-
-    private EventBinding<BossBattleStartEvent> battleStartBinding;
-    private EventBinding<BossBattleEndEvent> battleEndBinding;
-    private EventBinding<PoseChangeEvent> poseChangeBinding;
-    // private EventBinding<SceneUnloadEvent> sceneUnloadBinding;
-    private EventBinding<BackToMenuEvent> backToMenuBinding;
+    private bool isHiding;
 
     private void Awake()
     {
-        canvasGroup = GetComponent<CanvasGroup>();
-        if (canvasGroup == null)
-        {
-            canvasGroup = gameObject.AddComponent<CanvasGroup>();
-        }
+        EnsureCanvasGroup();
 
         canvasGroup.alpha = 0f;
         canvasGroup.interactable = false;
@@ -46,30 +37,12 @@ public class BossStateBar : MonoBehaviour
         if (postureImage != null) postureImage.fillAmount = 0f;
     }
 
-    private void OnEnable()
-    {
-        battleStartBinding = new EventBinding<BossBattleStartEvent>(OnBossBattleStart);
-        battleEndBinding = new EventBinding<BossBattleEndEvent>(HideAndUnbind);
-        poseChangeBinding = new EventBinding<PoseChangeEvent>(HandlePostureChange);
-        // sceneUnloadBinding = new EventBinding<SceneUnloadEvent>(HideAndUnbind);
-        backToMenuBinding = new EventBinding<BackToMenuEvent>(HideAndUnbind);
-
-        EventBus<BossBattleStartEvent>.Register(battleStartBinding);
-        EventBus<BossBattleEndEvent>.Register(battleEndBinding);
-        EventBus<PoseChangeEvent>.Register(poseChangeBinding);
-        // EventBus<SceneUnloadEvent>.Register(sceneUnloadBinding);
-        EventBus<BackToMenuEvent>.Register(backToMenuBinding);
-    }
-
     private void OnDisable()
     {
-        EventBus<BossBattleStartEvent>.Deregister(battleStartBinding);
-        EventBus<BossBattleEndEvent>.Deregister(battleEndBinding);
-        EventBus<PoseChangeEvent>.Deregister(poseChangeBinding);
-        // EventBus<SceneUnloadEvent>.Deregister(sceneUnloadBinding);
-        EventBus<BackToMenuEvent>.Deregister(backToMenuBinding);
-
+        isHiding = false;
         UnbindCurrentBoss();
+        if (canvasGroup != null) canvasGroup.DOKill();
+        if (postureImage != null) postureImage.DOKill();
     }
 
     private void Update()
@@ -85,17 +58,28 @@ public class BossStateBar : MonoBehaviour
 
     private void OnDestroy()
     {
+        isHiding = false;
         UnbindCurrentBoss();
         if (canvasGroup != null) canvasGroup.DOKill();
         if (postureImage != null) postureImage.DOKill();
     }
 
-    private void OnBossBattleStart(BossBattleStartEvent e)
+    public void Show(Character bossCharacter, PostureSystem bossPosture)
     {
         UnbindCurrentBoss();
-        if (e.bossCharacter == null) return;
+        if (bossCharacter == null) return;
 
-        currentBoss = e.bossCharacter;
+        isHiding = false;
+
+        bool wasActive = gameObject.activeSelf;
+        if (!wasActive)
+        {
+            gameObject.SetActive(true);
+        }
+
+        EnsureCanvasGroup();
+
+        currentBoss = bossCharacter;
         currentBoss.OnHealthChange += HandleHealthChange;
         currentBoss.OnDeath += HandleBossDeath;
 
@@ -105,8 +89,8 @@ public class BossStateBar : MonoBehaviour
         if (healthImage != null) healthImage.fillAmount = healthRatio;
         if (delayHealthImage != null) delayHealthImage.fillAmount = healthRatio;
 
-        float postureRatio = e.bossPosture != null && e.bossPosture.maxPosture > 0f
-            ? Mathf.Clamp01(e.bossPosture.currentPosture / e.bossPosture.maxPosture)
+        float postureRatio = bossPosture != null && bossPosture.maxPosture > 0f
+            ? Mathf.Clamp01(bossPosture.currentPosture / bossPosture.maxPosture)
             : 0f;
         if (postureImage != null)
         {
@@ -114,27 +98,24 @@ public class BossStateBar : MonoBehaviour
             postureImage.fillAmount = postureRatio;
         }
 
-        if (canvasGroup != null)
+        canvasGroup.DOKill();
+        if (fadeInDuration > 0f)
         {
-            canvasGroup.DOKill();
+            if (!wasActive)
+            {
+                canvasGroup.alpha = 0f;
+            }
             canvasGroup.DOFade(1f, fadeInDuration);
         }
-    }
-
-    private void HandleHealthChange(float current, float max)
-    {
-        if (healthImage == null || max <= 0f) return;
-
-        healthImage.fillAmount = Mathf.Clamp01(current / max);
-        if (delayHealthImage != null && delayHealthImage.fillAmount < healthImage.fillAmount)
+        else
         {
-            delayHealthImage.fillAmount = healthImage.fillAmount;
+            canvasGroup.alpha = 1f;
         }
     }
 
-    private void HandlePostureChange(PoseChangeEvent e)
+    public void HandlePostureChange(PoseChangeEvent e)
     {
-        if (currentBoss == null || e.character != currentBoss || postureImage == null || e.maxPosture <= 0f)
+        if (!gameObject.activeInHierarchy || currentBoss == null || e.character != currentBoss || postureImage == null || e.maxPosture <= 0f)
         {
             return;
         }
@@ -151,19 +132,63 @@ public class BossStateBar : MonoBehaviour
         }
     }
 
-    private void HandleBossDeath() => HideAndUnbind();
-
-    private void HideAndUnbind()
+    public void Hide(bool immediate = false)
     {
         UnbindCurrentBoss();
 
         if (postureImage != null) postureImage.DOKill();
-        if (canvasGroup != null)
+
+        if (!gameObject.activeSelf)
         {
+            isHiding = false;
+            return;
+        }
+
+        EnsureCanvasGroup();
+
+        if (immediate || fadeOutDuration <= 0f)
+        {
+            isHiding = false;
             canvasGroup.DOKill();
-            canvasGroup.DOFade(0f, fadeOutDuration);
+            canvasGroup.alpha = 0f;
+            gameObject.SetActive(false);
+            return;
+        }
+
+        if (isHiding) return;
+
+        isHiding = true;
+        canvasGroup.DOKill();
+        canvasGroup.DOFade(0f, fadeOutDuration).OnComplete(() =>
+        {
+            isHiding = false;
+            gameObject.SetActive(false);
+        });
+    }
+
+    private void EnsureCanvasGroup()
+    {
+        if (canvasGroup != null) return;
+
+        canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+        {
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
         }
     }
+
+    private void HandleHealthChange(float current, float max)
+    {
+        if (healthImage == null || max <= 0f) return;
+
+        healthImage.fillAmount = Mathf.Clamp01(current / max);
+        if (delayHealthImage != null && delayHealthImage.fillAmount < healthImage.fillAmount)
+        {
+            delayHealthImage.fillAmount = healthImage.fillAmount;
+        }
+    }
+
+    private void HandleBossDeath() => Hide();
 
     private void UnbindCurrentBoss()
     {

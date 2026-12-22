@@ -7,6 +7,7 @@ public class Parallax : MonoBehaviour
     private Vector3 lastPos;
 
     [SerializeField] private float parallaxSpeed = 1f;
+    public float ParallaxSpeed => parallaxSpeed;
 
     void Start()
     {

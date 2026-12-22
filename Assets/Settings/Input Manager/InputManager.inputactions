@@ -40,6 +40,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "WakeUp",
+                    "type": "Button",
+                    "id": "d43fc72a-ddca-49de-8c26-8c2c880d73e1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -172,6 +181,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "Rest",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "97c28db5-6fc2-4b1f-b81e-60e278a47b85",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "WakeUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b44b35a2-519b-47fe-b11c-3783bdc93d66",
+                    "path": "<Gamepad>/leftStick/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "WakeUp",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
@@ -487,7 +518,7 @@
                     "name": "",
                     "id": "c3483974-19a7-41ff-8e2d-01712b8ae3db",
                     "path": "<Keyboard>/f",
-                    "interactions": "Hold(duration=2.5)",
+                    "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "LightCut",
@@ -498,7 +529,7 @@
                     "name": "",
                     "id": "e3f0a2f8-fe02-4d08-893e-33723dd45f53",
                     "path": "<Gamepad>/buttonNorth",
-                    "interactions": "Hold(duration=2.5)",
+                    "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "LightCut",

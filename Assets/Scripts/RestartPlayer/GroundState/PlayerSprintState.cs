@@ -55,10 +55,12 @@ public class PlayerSprintState : PlayerGroundState
 
             if (Mathf.Abs(s.context.MoveInput.x) > 0.1f)
             {
+                s.motor.SetVelocityX(s.context.MoveInput.x * s.config.speed);
                 s.anim.TriggerIng();
                 return new Transition(PlayerStateId.Locomotion);
             }
 
+            s.motor.SetVelocityX(0f);
             s.anim.TriggerIdle();
             return new Transition(PlayerStateId.Idle);
         }

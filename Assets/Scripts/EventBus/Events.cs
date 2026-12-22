@@ -26,6 +26,7 @@ public struct BackToMenuEvent : IEvent
 public struct AfterSceneLoadEvent : IEvent
 {
     public GameSceneSO LoadScene;
+    public bool isNewGame;
 }
 
 public struct SceneFadeEvent : IEvent
@@ -59,15 +60,10 @@ public struct PoseChangeEvent : IEvent
     public float duration;
 }
 
-// public struct HurtEvent : IEvent
-// {
-//     public Character character;
-// }
-//
-// public struct DeathEvent : IEvent
-// {
-//     public Character character;
-// }
+public struct PlayerResurrectEvent : IEvent
+{
+}
+
 
 #endregion
 
@@ -82,6 +78,11 @@ public struct FxEvent : IEvent
 
 public struct ReliseFxEvent : IEvent
 {
+}
+
+public struct ChargingPullEvent : IEvent
+{
+    public float pullGravity;
 }
 
 public struct SynuEvent : IEvent
@@ -129,6 +130,12 @@ public struct HeavyAtkCameraShakeEvent : IEvent
     public float Force;
 }
 
+public struct EnemyPostureBrokenEvent : IEvent
+{
+    public Transform target;
+    public Vector3 focusPosition;
+}
+
 #endregion
 
 
@@ -155,6 +162,10 @@ public struct GameOverEvent : IEvent
 }
 
 public struct PauseEvnet : IEvent
+{
+}
+
+public struct DemoCompleteEvent : IEvent
 {
 }
 

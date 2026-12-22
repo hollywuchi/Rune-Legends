@@ -44,5 +44,6 @@ public class PlayerDeathState : PlayerState
         s.context.CanResurrect = false;
         s.anim.TriggerResurrect();
         s.inputGate.Freeze(0.5f);
+        EventBus<PlayerResurrectEvent>.Raise(new PlayerResurrectEvent());
     }
 }

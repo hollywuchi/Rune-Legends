@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 10
   maxPosture: 50
-  normalSpeed: 3
-  chaseSpeed: 7
+  normalSpeed: 1.8
+  chaseSpeed: 6
   loseTargetTime: 0
   waitingTime: 0
   patrolTime: 0

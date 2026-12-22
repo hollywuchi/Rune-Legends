@@ -8,6 +8,7 @@ public class EnemyMotor : MonoBehaviour
 {
     private Rigidbody2D rb;
     private Character character;
+    private PostureSystem postureSystem;
     private BoxCollider2D coll;
     private PhysicsCheck physicsCheck;
     private float DefaultSign => facingRight ? 1f : -1f;
@@ -18,6 +19,7 @@ public class EnemyMotor : MonoBehaviour
     public bool IsForceMoving { get; private set; }
     private float blockTimer;
     private Tween forceMoveTween;
+    private bool defaultSuperArmor;
 
     [Header("素材是否默认面向右")] public bool facingRight;
     [Header("敌人是否有霸体")] public bool hasSuperArmor;
@@ -33,8 +35,10 @@ public class EnemyMotor : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         character = GetComponent<Character>();
+        postureSystem = GetComponent<PostureSystem>();
         coll = GetComponent<BoxCollider2D>();
         physicsCheck = GetComponent<PhysicsCheck>();
+        defaultSuperArmor = hasSuperArmor;
     }
 
     private void OnEnable()
@@ -43,6 +47,11 @@ public class EnemyMotor : MonoBehaviour
         {
             character.OnHurt += GetHurt;
             character.OnAttackBlocked += HandleAttackBlocked;
+        }
+
+        if (postureSystem != null)
+        {
+            postureSystem.OnPostureBroken.AddListener(HandlePostureBroken);
         }
     }
 
@@ -54,6 +63,11 @@ public class EnemyMotor : MonoBehaviour
         {
             character.OnHurt -= GetHurt;
             character.OnAttackBlocked -= HandleAttackBlocked;
+        }
+
+        if (postureSystem != null)
+        {
+            postureSystem.OnPostureBroken.RemoveListener(HandlePostureBroken);
         }
     }
 
@@ -189,6 +203,27 @@ public class EnemyMotor : MonoBehaviour
     }
 
     /// <summary>
+    /// 敌人破防时触发屏幕波纹与特写慢动作事件
+    /// </summary>
+    private void HandlePostureBroken()
+    {
+        Vector3 focusPos = coll != null ? coll.bounds.center : transform.position + Vector3.up;
+
+        EventBus<FxEvent>.Raise(new FxEvent
+        {
+            dir = 1f,
+            playerTran = focusPos,
+            type = ParticalEffectType.WaveFX
+        });
+
+        EventBus<EnemyPostureBrokenEvent>.Raise(new EnemyPostureBrokenEvent
+        {
+            target = transform,
+            focusPosition = focusPos
+        });
+    }
+
+    /// <summary>
     /// 转身方法
     /// </summary>
     public void Flip()
@@ -201,6 +236,23 @@ public class EnemyMotor : MonoBehaviour
         StopForceMove();
         if (rb != null)
             rb.velocity = Vector2.zero;
+    }
+
+    /// <summary>
+    /// 重置敌人运动与受击/格挡状态
+    /// </summary>
+    public void ResetState()
+    {
+        Stop();
+        Attacker = null;
+        IsBlocked = false;
+        attackFinished = false;
+        blockTimer = 0f;
+        hurtTime = 0f;
+        hasSuperArmor = defaultSuperArmor;
+
+        if (character != null)
+            character.isHurt = false;
     }
 
     public void AnimCallBack() => attackFinished = true;

@@ -6,12 +6,26 @@ public class PlayerRestState : PlayerGroundState
     private const float SleepDelaySeconds = 3f;
 
     private float restIdleTimer;
+    private bool hasTriggeredSleep;
 
     public PlayerRestState(PlayerServices s) : base(s) { }
 
     public override void Enter()
     {
         base.Enter();
+
+        restIdleTimer = 0f;
+        s.motor.SetVelocity(Vector2.zero);
+
+        if (s.context.StartRestDirectlySleeping)
+        {
+            s.context.StartRestDirectlySleeping = false;
+            hasTriggeredSleep = true;
+            s.anim.PlaySleeping();
+            return;
+        }
+
+        hasTriggeredSleep = false;
         s.character.currentHealth = s.character.maxHealth;
         // s.character.currentFocus = s.config.maxFocus;
         // s.context.CurrentFocus = s.config.maxFocus;
@@ -23,23 +37,20 @@ public class PlayerRestState : PlayerGroundState
         // 在休息点恢复状态后自动触发存档
         EventBus<SaveDataEvent>.Raise(new SaveDataEvent());
 
-        restIdleTimer = 0f;
-
-        s.motor.SetVelocity(Vector2.zero);
         s.anim.SetIsResting();
-
     }
 
     public override Transition LogicUpdate()
     {
-        if (HasAnyInput() && restIdleTimer > 1f)
+        if (s.context.BreakRestPressedThisFrame && restIdleTimer > 1f)
         {
             return new Transition(PlayerStateId.Idle);
         }
 
         restIdleTimer += Time.deltaTime;
-        if (restIdleTimer >= SleepDelaySeconds)
+        if (!hasTriggeredSleep && restIdleTimer >= SleepDelaySeconds)
         {
+            hasTriggeredSleep = true;
             s.anim.SetIsSleeping();
         }
 
@@ -49,26 +60,27 @@ public class PlayerRestState : PlayerGroundState
     public override void Exit()
     {
         restIdleTimer = 0f;
+        hasTriggeredSleep = false;
         s.anim.PlayBreakRest();
         s.inputGate.Freeze(s.anim.GetAnimationLength("BreakRest"));
         base.Exit();
     }
 
-    private bool HasAnyInput()
-    {
-        return Mathf.Abs(s.context.MoveInput.x) > 0.1f
-               // || Mathf.Abs(s.ctx.MoveInput.y) > 0.1f
-               // || s.context.JumpPressedThisFrame
-               // || s.context.SprintPressedThisFrame
-               // || s.context.AttackPressedThisFrame
-               // || s.context.SkillPressedThisFrame
-               // || s.context.LightCutPressedThisFrame
-               // || s.context.LightCrownPressedThisFrame;
-               || s.context.ConsumeJump()
-               || s.context.ConsumeSprint()
-               || s.context.ConsumeAttack()
-               || s.context.ConsumeBlock()
-               || s.context.ConsumeDownAttack()
-               || s.context.ConsumeUpAttack();
-    }
+    // private bool HasAnyInput()
+    // {
+    //     return Mathf.Abs(s.context.MoveInput.x) > 0.1f
+    //            // || Mathf.Abs(s.ctx.MoveInput.y) > 0.1f
+    //            // || s.context.JumpPressedThisFrame
+    //            // || s.context.SprintPressedThisFrame
+    //            // || s.context.AttackPressedThisFrame
+    //            // || s.context.SkillPressedThisFrame
+    //            // || s.context.LightCutPressedThisFrame
+    //            // || s.context.LightCrownPressedThisFrame;
+    //            || s.context.ConsumeJump()
+    //            || s.context.ConsumeSprint()
+    //            || s.context.ConsumeAttack()
+    //            || s.context.ConsumeBlock()
+    //            || s.context.ConsumeDownAttack()
+    //            || s.context.ConsumeUpAttack();
+    // }
 }

@@ -9,10 +9,38 @@ public sealed class PlayerMotor2D : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D rb;
 
-    private float _originalGravity;
+    private BoxCollider2D _boxCollider;
+    private ContactFilter2D _wallContactFilter;
+    private readonly RaycastHit2D[] _wallCastHits = new RaycastHit2D[4];
+    private float _defaultGravity = 1f;
+    private float _originalGravity = 1f;
     private Tween _forceMoveTween;
 
     public bool IsForceMoving { get; private set; }
+
+    private void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        _boxCollider = GetComponent<BoxCollider2D>();
+
+        var physicsCheck = GetComponent<PhysicsCheck>();
+        LayerMask wallLayer = (physicsCheck != null && physicsCheck.checkLayer.value != 0)
+            ? physicsCheck.checkLayer
+            : LayerMask.GetMask("Ground");
+
+        _wallContactFilter = new ContactFilter2D
+        {
+            useLayerMask = true,
+            layerMask = wallLayer,
+            useTriggers = false
+        };
+
+        if (rb != null)
+        {
+            _defaultGravity = rb.gravityScale > 0f ? rb.gravityScale : 1f;
+            _originalGravity = _defaultGravity;
+        }
+    }
 
     private void Reset()
     {
@@ -32,9 +60,67 @@ public sealed class PlayerMotor2D : MonoBehaviour
         set => rb.gravityScale = value;
     }
 
-    public void CaptureOriginalGravity()  => _originalGravity = rb.gravityScale;
+    public void CaptureOriginalGravity()
+    {
+        if (rb == null) return;
+        if (rb.gravityScale > 0f)
+            _originalGravity = rb.gravityScale;
+        else if (_originalGravity <= 0f)
+            _originalGravity = _defaultGravity;
+    }
 
-    public void RestoreOriginalGravity()  => rb.gravityScale = _originalGravity;
+    public void RestoreOriginalGravity()
+    {
+        if (rb == null) return;
+        rb.gravityScale = _originalGravity > 0f ? _originalGravity : _defaultGravity;
+    }
+
+    /// <summary>
+    /// 使用角色碰撞盒沿水平方向做短距盒型检测，识别任意高度（含矮墙）的前方实体墙阻挡。
+    /// </summary>
+    public bool IsFrontWallBlocked(int dir, float probeDistance = 0.08f)
+    {
+        if (dir == 0 || _boxCollider == null) return false;
+
+        Bounds bounds = _boxCollider.bounds;
+        Vector2 castSize = new Vector2(bounds.size.x * 0.9f, bounds.size.y * 0.8f);
+        Vector2 direction = dir > 0 ? Vector2.right : Vector2.left;
+
+        int hitCount = Physics2D.BoxCast(
+            bounds.center,
+            castSize,
+            0f,
+            direction,
+            _wallContactFilter,
+            _wallCastHits,
+            probeDistance
+        );
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            RaycastHit2D hit = _wallCastHits[i];
+            if (hit.collider == null || hit.collider == _boxCollider) continue;
+            if (hit.distance <= 0.001f || hit.normal.x * dir < -0.5f)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 检测上墙后瞬移落脚点（与 Player.Teleport_AfterClimb 偏移一致）是否有足够空间容纳角色，避免误判墙顶把玩家卡进墙内。
+    /// </summary>
+    public bool HasClimbLandingSpace(int facingDir, float horizontalOffset = 1.372f, float verticalOffset = 2.67f)
+    {
+        if (facingDir == 0 || _boxCollider == null) return true;
+
+        Bounds bounds = _boxCollider.bounds;
+        Vector2 targetCenter = (Vector2)bounds.center + new Vector2(facingDir * horizontalOffset, verticalOffset + 0.1f);
+        Vector2 checkSize = new Vector2(bounds.size.x * 0.8f, bounds.size.y * 0.8f);
+
+        Collider2D hit = Physics2D.OverlapBox(targetCenter, checkSize, 0f, _wallContactFilter.layerMask);
+        return hit == null;
+    }
 
     public void SetVelocity(Vector2 v) => rb.velocity = v;
 

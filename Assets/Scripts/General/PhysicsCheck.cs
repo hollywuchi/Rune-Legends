@@ -42,10 +42,9 @@ public class PhysicsCheck : MonoBehaviour
     /// </summary>
     private void CheckGround()
     {
-        isGround = isLeftGround && isRightGround;
-
         isLeftGround = Physics2D.OverlapCircle((Vector2)transform.position + leftGroundOffset, phyRadius, checkLayer);
         isRightGround = Physics2D.OverlapCircle((Vector2)transform.position + rightGroundOffset, phyRadius, checkLayer);
+        isGround = isLeftGround && isRightGround;
         // 左右墙面的检测
         touchLeftWall = Physics2D.OverlapCircle((Vector2)transform.position + leftOffset, phyRadius, checkLayer);
         touchRightWall = Physics2D.OverlapCircle((Vector2)transform.position + rightOffset, phyRadius, checkLayer);

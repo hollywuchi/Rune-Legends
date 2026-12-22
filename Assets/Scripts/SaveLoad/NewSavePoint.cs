@@ -1,16 +1,15 @@
-using System.Collections;
 using UnityEngine;
-using DG.Tweening;
 
 public class NewSavePoint : MonoBehaviour, ISaveable
 {
-    public SpriteRenderer lightSprite;
+    [Header("表现组件")]
+    public SavePointDissolveVisual visual;
+
+    [Header("玩家激活配置")]
     public Animator anim;
     public AnimationClip animClip;
-
-    private Vector3 pos;
-    private Vector3 targetPos;
-    private Sequence activateSeq;
+    [SerializeField] private float fallbackDuration = 1.2f;
+    [SerializeField] private bool smoothRollbackOnInterrupt = true;
 
     public Vector3 ResurrectPoint;  // 复活点位置
     private PlayerContext context;
@@ -18,11 +17,8 @@ public class NewSavePoint : MonoBehaviour, ISaveable
 
     void Awake()
     {
-        if (lightSprite != null)
-        {
-            pos = lightSprite.transform.position;
-            targetPos = pos + new Vector3(0, 0.3f, 0);
-        }
+        if (visual == null)
+            visual = GetComponent<SavePointDissolveVisual>() ?? GetComponentInChildren<SavePointDissolveVisual>();
 
         var resurrectObj = GameObject.FindGameObjectWithTag("ResurrectPoint");
         ResurrectPoint = resurrectObj != null ? resurrectObj.transform.position : transform.position;
@@ -35,54 +31,40 @@ public class NewSavePoint : MonoBehaviour, ISaveable
 
     private void OnDisable()
     {
-        activateSeq?.Kill();
-        activateSeq = null;
+        if (visual != null && visual.IsActivating)
+            visual.Interrupt(false);
+        if (anim != null)
+            anim.SetBool("IsActivating", false);
+
         ((ISaveable)this).UnRegisterSaveData();
     }
+
     void OnTriggerStay2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
         {
-            context = collision.GetComponent<Player>().context;
+            var player = collision.GetComponent<Player>();
+            if (player == null) return;
+
+            context = player.context;
             if (context == null) return;
 
-            // 判断当前 Sequence 是否存在且正在播放
-            bool isTweening = activateSeq != null && activateSeq.IsActive();
+            bool isTweening = visual != null && visual.IsActivating;
 
-            if (!isActivated && !isTweening && context.IsHoldingActivate)
+            if (!isActivated && !isTweening && visual != null && context.IsHoldingActivate)
             {
                 anim = collision.GetComponent<Animator>();
-                anim.SetBool("IsActivating", true);
+                if (anim != null)
+                    anim.SetBool("IsActivating", true);
 
-                float duration = animClip.length * 0.9f;
-
-                // 创建一个新的 Sequence 让两个动画同时进行，更安全高效
-                activateSeq = DOTween.Sequence();
-
-                // Join 表示与上一个动画同时执行
-                activateSeq.Join(lightSprite.DOColor(new Color(1, 1, 1, 1), duration).SetEase(Ease.Linear));
-                activateSeq.Join(lightSprite.transform.DOMove(pos + new Vector3(0, 0.3f, 0), duration).SetEase(Ease.Linear));
-
-                // 整个序列完成时的回调
-                activateSeq.OnComplete(() =>
-                {
-                    anim.SetBool("IsActivating", false);
-                    isActivated = true;
-                    context.ResurrectPoint = ResurrectPoint;
-                    EventBus<SaveDataEvent>.Raise(new SaveDataEvent());
-                });
+                float duration = animClip != null ? animClip.length * 0.9f : fallbackDuration;
+                visual.PlayActivate(duration, OnActivationCompleted);
             }
 
             // 玩家松开按键的打断逻辑
             if (isTweening && !context.IsHoldingActivate)
             {
-                activateSeq.Kill();
-                activateSeq = null;
-
-                lightSprite.color = new Color(1, 1, 1, 0);
-                lightSprite.transform.position = pos;
-                anim.SetBool("IsActivating", false);
-                isActivated = false;
+                CancelActivation();
             }
 
             context.CanRest = isActivated;
@@ -93,9 +75,35 @@ public class NewSavePoint : MonoBehaviour, ISaveable
     {
         if (collision.CompareTag("Player"))
         {
+            if (visual != null && visual.IsActivating)
+                CancelActivation();
+
             if (context == null) return;
             context.CanRest = false;
         }
+    }
+
+    private void OnActivationCompleted()
+    {
+        if (anim != null)
+            anim.SetBool("IsActivating", false);
+
+        isActivated = true;
+        if (context != null)
+        {
+            context.ResurrectPoint = ResurrectPoint;
+            context.CanRest = true;
+        }
+
+        EventBus<SaveDataEvent>.Raise(new SaveDataEvent());
+    }
+
+    private void CancelActivation()
+    {
+        visual?.Interrupt(smoothRollbackOnInterrupt);
+        if (anim != null)
+            anim.SetBool("IsActivating", false);
+        isActivated = false;
     }
 
     private string GetSaveKey()
@@ -122,11 +130,12 @@ public class NewSavePoint : MonoBehaviour, ISaveable
         if (data.TryGetBool(GetSaveKey(), out bool savedActivated) && savedActivated)
         {
             isActivated = true;
-            if (lightSprite != null)
-            {
-                lightSprite.color = Color.white;
-                lightSprite.transform.position = targetPos;
-            }
+            visual?.SetActivatedImmediate();
+        }
+        else
+        {
+            isActivated = false;
+            visual?.ResetImmediate();
         }
     }
 }

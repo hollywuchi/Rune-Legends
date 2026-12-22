@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Drawing.Printing;
 using System.Runtime.InteropServices;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,6 +12,7 @@ public class UImanager : MonoBehaviour
 {
     public bool isMenu;
     public PlayerStateBar bar;
+    public BossStateBar bossBar;
     [Header("事件监听")]
     private EventBinding<FocusUIChangeEvent> focusUIChangeEventBinding;
     private EventBinding<SceneLoadEvent> sceneLoadEventBinding;
@@ -19,6 +21,10 @@ public class UImanager : MonoBehaviour
     private EventBinding<GameOverEvent> gameOverEventBinding;
     private EventBinding<BackToMenuEvent> backToMenuEventBinding;
     private EventBinding<SynuEvent> synuEventBinding;
+    private EventBinding<DemoCompleteEvent> demoCompleteEventBinding;
+    private EventBinding<BossBattleStartEvent> bossBattleStartEventBinding;
+    private EventBinding<BossBattleEndEvent> bossBattleEndEventBinding;
+    private EventBinding<PoseChangeEvent> poseChangeEventBinding;
     [Header("组件")]
     public UIAnimations UIanim;
     public GameObject PoseUI;
@@ -31,6 +37,12 @@ public class UImanager : MonoBehaviour
     public Slider AudioSlider;
     public InputManager Actions;
     public Character character;
+
+    [Header("Demo 结算界面")]
+    public GameObject DemoCompletePanel;
+    public GameObject DemoCompleteBackBut;
+    public UIRuneDissolveVisual DemoCompleteRune;
+    [Min(0f)] public float demoCompleteFadeDuration = 0.8f;
 
     void Awake()
     {
@@ -57,6 +69,10 @@ public class UImanager : MonoBehaviour
         AfterLoadSceneEventBinding = new EventBinding<AfterSceneLoadEvent>(CheckPlatformAndMenu);
         gameOverEventBinding = new EventBinding<GameOverEvent>(GameOver);
         synuEventBinding = new EventBinding<SynuEvent>(OnSync);
+        demoCompleteEventBinding = new EventBinding<DemoCompleteEvent>(OnDemoComplete);
+        bossBattleStartEventBinding = new EventBinding<BossBattleStartEvent>(OnBossBattleStart);
+        bossBattleEndEventBinding = new EventBinding<BossBattleEndEvent>(OnBossBattleEnd);
+        poseChangeEventBinding = new EventBinding<PoseChangeEvent>(OnBossPostureChange);
 
 
         // EventBus<HealthChangeEvent>.Register(characterHealthEventBinding);
@@ -66,6 +82,10 @@ public class UImanager : MonoBehaviour
         EventBus<GameOverEvent>.Register(gameOverEventBinding);
         EventBus<BackToMenuEvent>.Register(backToMenuEventBinding);
         EventBus<SynuEvent>.Register(synuEventBinding);
+        EventBus<DemoCompleteEvent>.Register(demoCompleteEventBinding);
+        EventBus<BossBattleStartEvent>.Register(bossBattleStartEventBinding);
+        EventBus<BossBattleEndEvent>.Register(bossBattleEndEventBinding);
+        EventBus<PoseChangeEvent>.Register(poseChangeEventBinding);
 
         if (character != null)
             character.OnHealthChange += HealthChange;
@@ -88,6 +108,10 @@ public class UImanager : MonoBehaviour
         EventBus<GameOverEvent>.Deregister(gameOverEventBinding);
         EventBus<BackToMenuEvent>.Deregister(backToMenuEventBinding);
         EventBus<SynuEvent>.Deregister(synuEventBinding);
+        EventBus<DemoCompleteEvent>.Deregister(demoCompleteEventBinding);
+        EventBus<BossBattleStartEvent>.Deregister(bossBattleStartEventBinding);
+        EventBus<BossBattleEndEvent>.Deregister(bossBattleEndEventBinding);
+        EventBus<PoseChangeEvent>.Deregister(poseChangeEventBinding);
 
         if (character != null)
             character.OnHealthChange -= HealthChange;
@@ -112,6 +136,9 @@ public class UImanager : MonoBehaviour
 
     public void TogglePausePanle()
     {
+        if (DemoCompletePanel != null && DemoCompletePanel.activeInHierarchy)
+            return;
+
         if (PauseMenu.activeInHierarchy)     //*activeInHierarchy判断是否为开启状态,可以做到简单的逻辑门
         {
             UIanim.PlayExitAnimation(() =>
@@ -133,6 +160,49 @@ public class UImanager : MonoBehaviour
         GameOverPanle.SetActive(true);
         EventSystem.current.SetSelectedGameObject(RestartBut);
     }
+
+    private void OnDemoComplete()
+    {
+        if (DemoCompletePanel == null) return;
+
+        DemoCompletePanel.SetActive(true);
+        var rune = GetDemoCompleteRune();
+        rune?.ResetImmediate();
+
+        if (DemoCompletePanel.TryGetComponent<CanvasGroup>(out var cg))
+        {
+            cg.DOKill();
+            if (demoCompleteFadeDuration > 0f)
+            {
+                cg.alpha = 0f;
+                cg.interactable = false;
+                cg.blocksRaycasts = true;
+                cg.DOFade(1f, demoCompleteFadeDuration)
+                    .SetUpdate(true)
+                    .OnComplete(() =>
+                    {
+                        cg.interactable = true;
+                        rune?.PlayReveal();
+                    });
+            }
+            else
+            {
+                cg.alpha = 1f;
+                cg.interactable = true;
+                cg.blocksRaycasts = true;
+                rune?.PlayReveal();
+            }
+        }
+        else
+        {
+            rune?.PlayReveal();
+        }
+
+        if (DemoCompleteBackBut != null && EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(DemoCompleteBackBut);
+        }
+    }
     public void CheckPlatformAndMenu(AfterSceneLoadEvent e)
     {
         mobleTouch.SetActive(Application.isMobilePlatform);
@@ -140,12 +210,62 @@ public class UImanager : MonoBehaviour
         isMenu = e.LoadScene.sceneType == SceneType.Menu;
         bar.gameObject.SetActive(!isMenu);
         SettingButton.gameObject.SetActive(!isMenu);
+
+        if (isMenu)
+        {
+            GetBossBar()?.Hide(true);
+        }
     }
 
     private void LoadData()
     {
         GameOverPanle.SetActive(false);
         mobleTouch.SetActive(false);
+        GetBossBar()?.Hide(true);
+
+        if (DemoCompletePanel != null)
+        {
+            GetDemoCompleteRune()?.ResetImmediate();
+            if (DemoCompletePanel.TryGetComponent<CanvasGroup>(out var cg))
+            {
+                cg.DOKill();
+            }
+            DemoCompletePanel.SetActive(false);
+        }
+    }
+
+    private void OnBossBattleStart(BossBattleStartEvent e)
+    {
+        GetBossBar()?.Show(e.bossCharacter, e.bossPosture);
+    }
+
+    private void OnBossBattleEnd()
+    {
+        GetBossBar()?.Hide();
+    }
+
+    private void OnBossPostureChange(PoseChangeEvent e)
+    {
+        var targetBossBar = GetBossBar();
+        if (targetBossBar != null && targetBossBar.gameObject.activeInHierarchy)
+        {
+            targetBossBar.HandlePostureChange(e);
+        }
+    }
+
+    private BossStateBar GetBossBar()
+    {
+        if (bossBar != null) return bossBar;
+        bossBar = FindObjectOfType<BossStateBar>(true);
+        return bossBar;
+    }
+
+    private UIRuneDissolveVisual GetDemoCompleteRune()
+    {
+        if (DemoCompleteRune != null) return DemoCompleteRune;
+        return DemoCompletePanel != null
+            ? DemoCompletePanel.GetComponentInChildren<UIRuneDissolveVisual>(true)
+            : null;
     }
 
     private void HealthChange(float currentHealth,float maxHealth)

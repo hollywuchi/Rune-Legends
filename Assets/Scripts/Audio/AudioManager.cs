@@ -41,6 +41,8 @@ public class AudioManager : MonoBehaviour
     private EventBinding<AfterSceneLoadEvent> afterSceneLoadBinding;
     private EventBinding<VolumeChangeEvent> volumeChangeBinding;
     private EventBinding<PauseEvnet> pauseBinding;
+    private EventBinding<PlayerResurrectEvent> playerResurrectBinding;
+    
 
     private void Awake()
     {
@@ -73,6 +75,7 @@ public class AudioManager : MonoBehaviour
         afterSceneLoadBinding = new EventBinding<AfterSceneLoadEvent>(OnPlayBGM);
         volumeChangeBinding = new EventBinding<VolumeChangeEvent>(OnVolumeEvent);
         pauseBinding = new EventBinding<PauseEvnet>(OnPause);
+        playerResurrectBinding = new EventBinding<PlayerResurrectEvent>(OnPlayerResurrect);
 
         EventBus<PlayBGMEvent>.Register(playBgmBinding);
         EventBus<StopBGMEvent>.Register(stopBgmBinding);
@@ -80,6 +83,7 @@ public class AudioManager : MonoBehaviour
         EventBus<AfterSceneLoadEvent>.Register(afterSceneLoadBinding);
         EventBus<VolumeChangeEvent>.Register(volumeChangeBinding);
         EventBus<PauseEvnet>.Register(pauseBinding);
+        EventBus<PlayerResurrectEvent>.Register(playerResurrectBinding);
     }
 
     private void OnDisable()
@@ -90,6 +94,7 @@ public class AudioManager : MonoBehaviour
         EventBus<AfterSceneLoadEvent>.Deregister(afterSceneLoadBinding);
         EventBus<VolumeChangeEvent>.Deregister(volumeChangeBinding);
         EventBus<PauseEvnet>.Deregister(pauseBinding);
+        EventBus<PlayerResurrectEvent>.Deregister(playerResurrectBinding);
     }
 
     private void OnDestroy()
@@ -378,13 +383,26 @@ public class AudioManager : MonoBehaviour
         SetVolume(e.volumeType, e.normalizedVolume);
     }
 
-    private void OnPlayBGM(AfterSceneLoadEvent e)
+    /// <summary>
+    /// 恢复播放当前场景默认 BGM（查找名为 "BGM" 物体上的 AudioDefination）。
+    /// </summary>
+    public void RestoreSceneBGM(float fadeDuration = -1f)
     {
         var bgmObj = GameObject.Find("BGM");
         if (bgmObj != null && bgmObj.TryGetComponent<AudioDefination>(out var def) && def.audioClip != null)
         {
-            PlayBGM(def.audioClip, def.volumeScale);
+            PlayBGM(def.audioClip, def.volumeScale, fadeDuration);
         }
+    }
+
+    private void OnPlayBGM(AfterSceneLoadEvent e)
+    {
+        RestoreSceneBGM();
+    }
+
+    private void OnPlayerResurrect()
+    {
+        RestoreSceneBGM();
     }
 
     private void OnBGMEvent(PlayBGMEvent e)

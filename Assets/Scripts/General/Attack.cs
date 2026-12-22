@@ -45,8 +45,8 @@ public class Attack : MonoBehaviour
       var character = other.GetComponent<Character>();
       if(character == null) return;
 
-      int finalDamage = (focusSystem != null && focusSystem.attackBuffStack > 0)
-         ? focusSystem.attackBuffStack * focusSystem.attackBuffMultiplier * Damage
+      int finalDamage = focusSystem != null
+         ? focusSystem.GetBuffedDamage(Damage)
          : Damage;
 
       Vector3 center = coll != null ? coll.bounds.center : transform.position;

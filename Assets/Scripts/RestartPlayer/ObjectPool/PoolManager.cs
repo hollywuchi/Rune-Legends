@@ -76,6 +76,8 @@ public class PoolManager : MonoBehaviour
         
         GameObject obj = objPool.Get();
         obj.transform.position = e.playerTran;
-        obj.transform.localScale = new Vector3(e.dir, obj.transform.localScale.y, obj.transform.localScale.z);
+        float dirSign = e.dir < 0f ? -1f : 1f;
+        float absScaleX = Mathf.Abs(obj.transform.localScale.x);
+        obj.transform.localScale = new Vector3(absScaleX * dirSign, obj.transform.localScale.y, obj.transform.localScale.z);
     }
 }

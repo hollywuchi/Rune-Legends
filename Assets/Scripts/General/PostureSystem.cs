@@ -153,14 +153,19 @@ public class PostureSystem : MonoBehaviour
     }
 
     /// <summary>
-    /// 破防结束，重置架势
+    /// 破防结束或外部重置架势
     /// </summary>
-    private void ResetPosture()
+    public void ResetPosture()
     {
+        bool wasBroken = isBroken;
         isBroken = false;
         currentPosture = 0f;
         brokenTimer = 0f;
-        OnPostureRecovered?.Invoke();
+        combatTimer = 0f;
+
+        if (wasBroken)
+            OnPostureRecovered?.Invoke();
+
         PostureChange(0.2f);
     }
 

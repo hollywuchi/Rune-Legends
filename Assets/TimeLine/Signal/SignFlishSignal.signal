@@ -9,11 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc8333fea9f95464881689afccb25295, type: 3}
-  m_Name: Forest
+  m_Script: {fileID: 11500000, guid: d6fa2d92fc1b3f34da284357edf89c3b, type: 3}
+  m_Name: SignFlishSignal
   m_EditorClassIdentifier: 
-  sceneReference:
-    m_AssetGUID: 99984679d17c1c94887a7288127ff863
-    m_SubObjectName: 
-    m_SubObjectType: 
-    m_EditorAssetChanged: 0

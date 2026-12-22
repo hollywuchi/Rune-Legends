@@ -21,7 +21,7 @@ public class PlayerWallSlideState : PlayerAirState
 
         WallSlide();
 
-        if (s.context.IsTouchingWall && !s.context.IsTouchingTopWall)
+        if (s.context.IsTouchingWall && !s.context.IsTouchingTopWall && s.motor.HasClimbLandingSpace(s.context.FacingDirection))
             return new Transition(PlayerStateId.Climb);
         if (s.context.ConsumeJump())
             return new Transition(PlayerStateId.WallJump);

@@ -11,6 +11,7 @@ public class PlayerConfig : ScriptableObject
     [Header("移动参数")]
     public float speed;
     public float sprintSpeed;
+    public float airSprintDuration = 0.25f;
     public float jumpForce;
     public float wallJumpForce;
     public float wallSlideSpeed;
@@ -29,6 +30,12 @@ public class PlayerConfig : ScriptableObject
 
     [Header("流光闪击参数")]
     public float lightCutFocusCost = 20f;           // 专注值消耗
+    [Tooltip("按下蓄力后第几秒开始吸回粒子（建议大于 ToCharging 中 CreateChargingFX 的触发时间）")]
+    public float lightCutPullStartTime = 0.9f;
+    [Tooltip("按下蓄力后第几秒蓄力完成并触发闪光（需大于 lightCutPullStartTime）")]
+    public float lightCutChargeDuration = 1.25f;
+    [Tooltip("粒子吸回阶段的引力强度")]
+    public float lightCutPullGravity = 20f;
 
     [Header("攻击力Buff参数")]
     public float LightCrownFocusCost = 30f;         // 专注值消耗
@@ -59,6 +66,17 @@ public class PlayerConfig : ScriptableObject
     public AudioClip[] parryClips;       // 完美弹刀音效（随机）
     public AudioClip[] hurtClips;        // 受击音效（随机）
     [Range(0f, 1f)] public float combatSfxVolume = 1f;
+
+    [Header("脚步音效")]
+    public AudioClip[] footstepClips;          // 通用行走/奔跑脚步声（随机抽取，不连续重复）
+    public AudioClip[] sprintFootstepClips;    // 可选：疾跑专用脚步声（留空时自动回退到 footstepClips）
+    [Range(0f, 1f)] public float walkFootstepVolume = 0.55f;
+    [Range(0f, 1f)] public float runFootstepVolume = 0.8f;
+    [Range(0f, 1f)] public float sprintFootstepVolume = 1f;
+    [Range(0.5f, 1.5f)] public float footstepPitchMin = 0.92f;
+    [Range(0.5f, 1.5f)] public float footstepPitchMax = 1.08f;
+    [Tooltip("两次脚步声之间的最小间隔（秒），防止 BlendTree 切换边缘重复触发")]
+    public float footstepMinInterval = 0.08f;
 
     /// <summary>
     /// 从音效数组中随机抽取一条播放，避免连续两次抽到相同索引。

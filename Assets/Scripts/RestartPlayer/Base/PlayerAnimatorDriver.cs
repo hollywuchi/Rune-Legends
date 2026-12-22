@@ -45,7 +45,7 @@ public sealed class PlayerAnimatorDriver : MonoBehaviour
     public void TriggerIng() => animator.SetTrigger("Ing");
     public void TriggerClimb() => animator.SetTrigger("Climb");
 
-    public void PlayToSprint() => animator.Play("ToSprint");
+    public void PlayToSprint() => animator.Play("ToSprint", 0, 0f);
     public void PlayBreakSJump() => animator.Play("BreakSJump", 0, 0f);
     public void PlayLand() => animator.Play("Land", 0, 0);
     public void PlayIdle() => animator.Play("Idle", 0, 0);
@@ -88,6 +88,7 @@ public sealed class PlayerAnimatorDriver : MonoBehaviour
     // ===== 休息动画 ======
     public void SetIsResting() => animator.SetTrigger("IsResting");
     public void SetIsSleeping() => animator.SetTrigger("IsSleeping");
+    public void PlaySleeping() => animator.Play("Sleeping");
     public void PlayBreakRest() => animator.Play("BreakRest", 3, 0f);
 
     // ===== 死亡动画 ======

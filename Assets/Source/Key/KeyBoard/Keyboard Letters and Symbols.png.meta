@@ -106,6 +106,32 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -2042,7 +2068,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Keyboard Letters and Symbols_92
+      name: W_
       rect:
         serializedVersion: 2
         x: 97
@@ -2485,7 +2511,6 @@ TextureImporter:
       Keyboard Letters and Symbols_9: -1892403724
       Keyboard Letters and Symbols_90: 1613503443
       Keyboard Letters and Symbols_91: 232582713
-      Keyboard Letters and Symbols_92: 1072170894
       Keyboard Letters and Symbols_93: 889941758
       Keyboard Letters and Symbols_94: -1247021222
       Keyboard Letters and Symbols_95: -175585550
@@ -2496,6 +2521,7 @@ TextureImporter:
       R: -1446907985
       S: -1239693662
       W: 828949434
+      W_: 1072170894
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

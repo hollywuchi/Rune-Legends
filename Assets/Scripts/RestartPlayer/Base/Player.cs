@@ -20,17 +20,22 @@ public class Player : MonoBehaviour, ISaveable
     public Character character;
     public PostureSystem postureSystem;
     public FocusSystem focusSystem;
+    public PlayerFlashController flashController;
 
     [Header("事件引用")] 
     // private EventBinding<BlockCameraShakeEvent> cameraShakeEventBinding;
     private EventBinding<NewGameEvent> newGameEventBinding;
     private EventBinding<BackToMenuEvent> backToMenuEventBinding;
+    private EventBinding<AfterSceneLoadEvent> afterSceneLoadEventBinding;
 
     public PlayerServices s;
     public PlayerContext context;
     public PlayerStateRegistry stateRegistry;
     public PlayerStateMachine stateMachine;
     public PlayerInputGate inputGate;
+
+    private int _lastFootstepClipIndex = -1;
+    private float _lastFootstepTime = -999f;
 
     private void Awake()
     {
@@ -41,12 +46,13 @@ public class Player : MonoBehaviour, ISaveable
         character = GetComponent<Character>();
         postureSystem = GetComponent<PostureSystem>();
         focusSystem = GetComponent<FocusSystem>();
+        if (flashController == null) flashController = GetComponent<PlayerFlashController>();
         context ??= new PlayerContext();
         stateRegistry = new PlayerStateRegistry();
         stateMachine = new PlayerStateMachine(stateRegistry);
         inputGate = new PlayerInputGate();
         s = new PlayerServices(config, stateMachine, context, anim, stateRegistry, motor, inputGate, character,
-            postureSystem, focusSystem);
+            postureSystem, focusSystem, flashController);
 
         // WORKFLOW：在这里注册状态
         // 普通动作状态
@@ -94,11 +100,13 @@ public class Player : MonoBehaviour, ISaveable
     {
         newGameEventBinding = new EventBinding<NewGameEvent>(NewGame);
         backToMenuEventBinding = new EventBinding<BackToMenuEvent>(BackToMenu);
+        afterSceneLoadEventBinding = new EventBinding<AfterSceneLoadEvent>(OnAfterSceneLoad);
         // deathEventBinding = new EventBinding<DeathEvent>(PlayerDeath);
         // hurtEventBinding = new EventBinding<HurtEvent>(PlayerHurt);
 
         EventBus<NewGameEvent>.Register(newGameEventBinding);
         EventBus<BackToMenuEvent>.Register(backToMenuEventBinding);
+        EventBus<AfterSceneLoadEvent>.Register(afterSceneLoadEventBinding);
         // EventBus<DeathEvent>.Register(deathEventBinding);
         // EventBus<HurtEvent>.Register(hurtEventBinding);
 
@@ -122,6 +130,7 @@ public class Player : MonoBehaviour, ISaveable
         inputActions.Disable();
         EventBus<NewGameEvent>.Deregister(newGameEventBinding);
         EventBus<BackToMenuEvent>.Deregister(backToMenuEventBinding);
+        EventBus<AfterSceneLoadEvent>.Deregister(afterSceneLoadEventBinding);
 
         character.OnHurt -= PlayerHurt;
         character.OnDeath -= PlayerDeath;
@@ -162,10 +171,9 @@ public class Player : MonoBehaviour, ISaveable
         context.IsHoldingSkill = inputActions.SkillSystem.Heal.IsPressed();
         context.SkillPerformedThisFrame = inputActions.SkillSystem.Heal.WasPerformedThisFrame();
 
-        // 霹雳一闪技能输入采样
+        // 霹雳一闪技能输入采样（蓄力完成时机统一由 PlayerLightCutState 按 PlayerConfig.lightCutChargeDuration 计时）
         context.LightCutPressedThisFrame = inputActions.SkillSystem.LightCut.WasPressedThisFrame();
         context.IsHoldingLightCut = inputActions.SkillSystem.LightCut.IsPressed();
-        if (inputActions.SkillSystem.LightCut.WasPerformedThisFrame()) context.LightCutPerformedThisFrame = true;
         
         // 危险的操作，会导致内存泄露
         // inputActions.SkillSystem.LightCut.performed += _ctx => context.LightCutPerformedThisFrame = true;
@@ -186,6 +194,7 @@ public class Player : MonoBehaviour, ISaveable
 
         // 休息按键采样
         context.RestPressedThisFrame = inputActions.MoveSystem.Rest.WasPressedThisFrame();
+        context.BreakRestPressedThisFrame = inputActions.MoveSystem.WakeUp.WasPressedThisFrame();
 
         // ====== 预输入缓冲计时器 =======
 
@@ -245,12 +254,26 @@ public class Player : MonoBehaviour, ISaveable
     {
         // 新游戏注册方法，用于重置玩家的各项数值
         context.Reset();
+        inputGate.SetLocked(false);
         inputActions.Enable();
         stateMachine.currentState.Exit();
-
+        // anim.PlaySleeping();
+        // motor.FlipFacing();
         character.RestartHealth();
         stateMachine.Initialize(PlayerStateId.Idle);
         
+    }
+
+    private void OnAfterSceneLoad(AfterSceneLoadEvent e)
+    {
+        if (!e.isNewGame || e.LoadScene == null || e.LoadScene.sceneType == SceneType.Menu)
+            return;
+        
+        motor.FlipFacing();
+        context.FlipFacing();
+        context.StartRestDirectlySleeping = true;
+        stateMachine.currentState?.Exit();
+        stateMachine.Initialize(PlayerStateId.Rest);
     }
 
     /// <summary>
@@ -286,6 +309,50 @@ public class Player : MonoBehaviour, ISaveable
         });
     }
 
+    /// <summary>
+    /// 动画帧事件：播放脚步音效。
+    /// intParameter: 0 = 行走(Walk), 1 = 奔跑(Run), 2 = 疾跑(Sprint)
+    /// </summary>
+    public void Animation_Footstep(AnimationEvent evt)
+    {
+        if (config == null || !context.IsGrounded)
+            return;
+
+        // Ing 状态为 BlendTree，过滤低权重片段避免混合过渡时双倍触发
+        if (evt != null && evt.animatorClipInfo.clip != null && evt.animatorClipInfo.weight < 0.5f)
+            return;
+
+        float minInterval = Mathf.Max(0f, config.footstepMinInterval);
+        if (Time.time - _lastFootstepTime < minInterval)
+            return;
+
+        int gaitType = evt != null ? evt.intParameter : 1;
+        AudioClip[] pool = (gaitType >= 2 && config.sprintFootstepClips != null && config.sprintFootstepClips.Length > 0)
+            ? config.sprintFootstepClips
+            : config.footstepClips;
+
+        AudioClip clip = PlayerConfig.PickRandomClip(pool, ref _lastFootstepClipIndex);
+        if (clip == null)
+            return;
+
+        float volume = gaitType switch
+        {
+            0 => config.walkFootstepVolume,
+            2 => config.sprintFootstepVolume,
+            _ => config.runFootstepVolume
+        };
+
+        _lastFootstepTime = Time.time;
+
+        EventBus<PlayFXEvent>.Raise(new PlayFXEvent
+        {
+            clip = clip,
+            volumeScale = volume,
+            pitchMin = config.footstepPitchMin,
+            pitchMax = config.footstepPitchMax
+        });
+    }
+
     public void CreateChargingFX()
     {
         // fxSpeaker.CreateFX(motor.transform.position, ctx.FacingDirection, ParticalEffectType.Charging);
@@ -295,6 +362,9 @@ public class Player : MonoBehaviour, ISaveable
             dir = context.FacingDirection,
             type = ParticalEffectType.Charging
         });
+
+        if (stateMachine.currentState is PlayerLightCutState lightCutState)
+            lightCutState.OnChargingFxSpawned();
     }
 
     public IEnumerator Teleport_AfterClimb()
@@ -454,6 +524,7 @@ public class Player : MonoBehaviour, ISaveable
         string id = GetSaveIDString(transform);
 
         context.Reset();
+        inputGate.SetLocked(false);
         inputGate.Freeze(0f);
         inputActions.Enable();
         stateMachine.currentState?.Exit();

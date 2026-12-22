@@ -64,9 +64,13 @@ public class PlayerParryState : PlayerState
     /// </summary>
     private System.Collections.IEnumerator HitStop()
     {
+        if (CameraControl.IsPostureBreakSlowMoActive)
+            yield break;
+
         float originalTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(s.config.hitStopDuration);
-        Time.timeScale = originalTimeScale;
+        if (!CameraControl.IsPostureBreakSlowMoActive && Mathf.Approximately(Time.timeScale, 0f))
+            Time.timeScale = originalTimeScale;
     }
 }

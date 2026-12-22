@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Android.Types;
 using UnityEngine;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
@@ -27,6 +28,8 @@ public class SceneLoader : MonoBehaviour, ISaveable
     Vector3 Newplayerpos;
     bool FadeScreen;
     bool isLoading;
+
+    private bool isNewGameLoad;
 
     public float fadeduration; // 等待的时间
     public bool IsInMenu => currentLoadedScene == null || currentLoadedScene.sceneType == SceneType.Menu;
@@ -91,6 +94,8 @@ public class SceneLoader : MonoBehaviour, ISaveable
     public void Initialization()
     {
         SceneToLoad = firstLoadScene;
+        isNewGameLoad = true;
+        
         EventBus<SceneLoadEvent>.Raise(new SceneLoadEvent
         {
             LocationToLoad = SceneToLoad,
@@ -98,6 +103,8 @@ public class SceneLoader : MonoBehaviour, ISaveable
             fadeScreen = true
         });
     }
+    
+    // private void 
     /// <summary>
     /// 加载场景方法
     /// </summary>
@@ -164,6 +171,7 @@ public class SceneLoader : MonoBehaviour, ISaveable
         // NOTICE:再次强制注册玩家
         // ISaveable saveable = playerPos.gameObject.GetComponent<Character>();
         // saveable.RegisterSaveData();
+        
         if (FadeScreen)
         {
             // fadeEvent.FadeOut(fadeduration);//淡出界面
@@ -175,12 +183,19 @@ public class SceneLoader : MonoBehaviour, ISaveable
             });
         }
         isLoading = false;
-
-        EventBus<AfterSceneLoadEvent>.Raise(new AfterSceneLoadEvent { LoadScene = currentLoadedScene });
+        
+        var fromNewGame = isNewGameLoad;
+        isNewGameLoad = false;
+        EventBus<AfterSceneLoadEvent>.Raise(new AfterSceneLoadEvent
+        {
+            LoadScene = currentLoadedScene,
+            isNewGame = fromNewGame
+        });
     }
 
     public void BackToMenu()
     {
+        isNewGameLoad = false;
         Time.timeScale = 1f;       // 让系统更加连贯
         EventBus<SceneLoadEvent>.Raise(new SceneLoadEvent
         {
@@ -208,6 +223,7 @@ public class SceneLoader : MonoBehaviour, ISaveable
         if (!data.HasSavedScene())
             return;
 
+        isNewGameLoad = false;
         GameSceneSO savedScene = data.GetSaveScene();
         if (savedScene == null)
             return;

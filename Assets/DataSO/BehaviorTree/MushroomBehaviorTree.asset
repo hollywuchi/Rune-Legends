@@ -230,7 +230,6 @@ MonoBehaviour:
   - {fileID: 7761218033143305634}
   - {fileID: 7431786559208500873}
   - {fileID: 6380119933819836782}
-  - {fileID: 2087254977523037691}
   - {fileID: -666881797753361577}
   treeState: 2
   config: {fileID: 11400000, guid: 9b497cfe9ba9f4741a8625e81a7e8c1f, type: 2}
@@ -266,8 +265,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39f002d3bfb745b6abf578a7f5feefb2, type: 3}
-  m_Name: MoveNode
+  m_Script: {fileID: 11500000, guid: 57757d82446949dcb0378f7d6407c6c1, type: 3}
+  m_Name: ChaseMoveNode
   m_EditorClassIdentifier: 
   State: 2
   Started: 0
@@ -300,26 +299,6 @@ MonoBehaviour:
   - {fileID: -545862891160779827}
   - {fileID: 6380119933819836782}
   - {fileID: 6199061143149369722}
---- !u!114 &2087254977523037691
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e9f470b6f094841a99bc52751bc342f, type: 3}
-  m_Name: KeepSuccessNode
-  m_EditorClassIdentifier: 
-  State: 2
-  Started: 0
-  Guid: 654703dd-0417-4e23-9a10-5c9316f98d06
-  position: {x: 247.18192, y: 367.42853}
-  config: {fileID: 0}
-  LastEvaluateTime: -1
-  descrpition: "\u5B9E\u73B0\u8131\u6218"
-  child: {fileID: 2133905584286280346}
 --- !u!114 &2133905584286280346
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,7 +314,7 @@ MonoBehaviour:
   State: 2
   Started: 0
   Guid: 413e3a71-8ab3-4c9b-a94b-c1af32b1bb55
-  position: {x: 247.18192, y: 485.71423}
+  position: {x: 247.18192, y: 367.42853}
   config: {fileID: 0}
   LastEvaluateTime: 0
   descrpition: "\u5927\u8303\u56F4\u8282\u70B9"
@@ -350,8 +329,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea0ee9ca44ae4aed9cdbcf6e126821b3, type: 3}
-  m_Name: CheckTargetInRangeNode
+  m_Script: {fileID: 11500000, guid: 588b422a3e1f47119f88da7eb62124ba, type: 3}
+  m_Name: CheckAttackRangeNode
   m_EditorClassIdentifier: 
   State: 2
   Started: 0
@@ -359,8 +338,8 @@ MonoBehaviour:
   position: {x: -175.42851, y: 358.2857}
   config: {fileID: 0}
   LastEvaluateTime: -1
-  descrpition: "\u5C0F\u8303\u56F4\u8282\u70B9"
-  offset: {x: 1.72, y: 1.13}
+  descrpition: "\u653B\u51FB\u8303\u56F4\u8282\u70B9"
+  offset: {x: 1, y: 1.13}
   checkSize: {x: 1.3, y: 2.3}
 --- !u!114 &6199061143149369722
 MonoBehaviour:
@@ -394,8 +373,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f97078530b59411bafd59a73a992dcb8, type: 3}
-  m_Name: SequenceNode
+  m_Script: {fileID: 11500000, guid: 40f5726215f7490ebcc44346853fbe81, type: 3}
+  m_Name: ReactiveSequenceNode
   m_EditorClassIdentifier: 
   State: 2
   Started: 0
@@ -405,7 +384,7 @@ MonoBehaviour:
   LastEvaluateTime: -1
   descrpition: "\u8FFD\u51FB\u5206\u652F"
   children:
-  - {fileID: 2087254977523037691}
+  - {fileID: 2133905584286280346}
   - {fileID: 1250781854756319153}
 --- !u!114 &7431786559208500873
 MonoBehaviour:

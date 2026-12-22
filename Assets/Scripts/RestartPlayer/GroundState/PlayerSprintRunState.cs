@@ -36,8 +36,12 @@ public class PlayerSprintRunState : PlayerGroundState
         if (!s.context.SprintIsHeld)
         {
             if (Mathf.Abs(s.context.MoveInput.x) > 0.1f)
+            {
+                s.motor.SetVelocityX(s.context.MoveInput.x * s.config.speed);
                 return new Transition(PlayerStateId.Locomotion);
+            }
 
+            s.motor.SetVelocityX(0f);
             s.anim.TriggerIdle();
             return new Transition(PlayerStateId.Idle);
         }
@@ -45,6 +49,7 @@ public class PlayerSprintRunState : PlayerGroundState
         if ((s.context.IsTouchingLeftWall && s.context.FacingDirection == -1) ||
             (s.context.IsTouchingRightWall && s.context.FacingDirection == 1))
         {
+            s.motor.SetVelocityX(0f);
             s.anim.TriggerIdle();
             return new Transition(PlayerStateId.Idle);
         }

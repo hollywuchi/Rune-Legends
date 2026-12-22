@@ -11,6 +11,10 @@ using UnityEngine;
 public class PlayerLightCutState : PlayerState
 {
     private bool isAnimFinished;
+    private float chargeTimer;
+    private bool fxSpawned;
+    private bool pullTriggered;
+    private bool chargeReady;
 
     public PlayerLightCutState(PlayerServices s) : base(s)
     {
@@ -20,6 +24,11 @@ public class PlayerLightCutState : PlayerState
     {
         base.Enter();
         isAnimFinished = false;
+        chargeTimer = 0f;
+        fxSpawned = false;
+        pullTriggered = false;
+        chargeReady = false;
+        s.flashController?.ClearFlash();
 
         // 检查专注值是否足够
         if (s.context.CurrentFocus < s.config.lightCutFocusCost)
@@ -33,7 +42,6 @@ public class PlayerLightCutState : PlayerState
 
         // 停止移动
         s.motor.SetVelocityX(0);
-
 
         s.anim.SetToCharging();
         s.anim.SetIsCharging(true);
@@ -53,18 +61,44 @@ public class PlayerLightCutState : PlayerState
             return new Transition(PlayerStateId.Idle);
         }
 
-
-        // 蓄力阶段：松开按键则释放技能
-        if (!s.context.IsHoldingLightCut && !s.context.IsLightCutting && s.context.LightCutPerformedThisFrame)
+        // 蓄力阶段：由状态机以 PlayerConfig 为唯一时间源驱动粒子吸回与蓄力完成闪光
+        if (s.context.IsLightCutCharging && !s.context.IsLightCutting)
         {
-            ReleaseLightCut();
-            s.context.IsLightCutting = true;
-        }
+            chargeTimer += Time.deltaTime;
 
-        // 打断条件：在蓄力阶段（未冲刺），松开按键，且蓄力未完成
-        if (!s.context.IsHoldingLightCut && !s.context.IsLightCutting && !s.context.LightCutPerformedThisFrame)
-        {
-            return new Transition(PlayerStateId.Idle);
+            float totalDuration = Mathf.Max(0.1f, s.config.lightCutChargeDuration);
+            float pullStartTime = Mathf.Clamp(s.config.lightCutPullStartTime, 0f, totalDuration);
+
+            // 仅在蓄力粒子已生成后触发吸回，避免帧事件晚于 pullStartTime 导致漏接事件
+            if (!pullTriggered && fxSpawned && chargeTimer >= pullStartTime)
+            {
+                pullTriggered = true;
+                EventBus<ChargingPullEvent>.Raise(new ChargingPullEvent
+                {
+                    pullGravity = s.config.lightCutPullGravity
+                });
+            }
+
+            if (!chargeReady && chargeTimer >= totalDuration)
+            {
+                chargeReady = true;
+                s.context.LightCutPerformedThisFrame = true;
+                s.flashController?.PlayChargeReadyFlash();
+            }
+
+            // 松开按键：已蓄满则释放冲刺，未蓄满则取消蓄力返回待机
+            if (!s.context.IsHoldingLightCut)
+            {
+                if (chargeReady)
+                {
+                    ReleaseLightCut();
+                    s.context.IsLightCutting = true;
+                }
+                else
+                {
+                    return new Transition(PlayerStateId.Idle);
+                }
+            }
         }
 
         // 离地则中断
@@ -93,10 +127,15 @@ public class PlayerLightCutState : PlayerState
             s.anim.SetExitCharging();
             EventBus<ReliseFxEvent>.Raise(new ReliseFxEvent());
         }
+        s.flashController?.ClearFlash();
         s.context.IsLightCutCharging = false;
         s.context.LightCutPerformedThisFrame = false;
         s.context.IsLightCutting = false;
         s.context.IsHoldingLightCut = false;
+        chargeTimer = 0f;
+        fxSpawned = false;
+        pullTriggered = false;
+        chargeReady = false;
         s.motor.IgnorePlayerCollision(s.context.EnemyLayer, false);
     }
 
@@ -106,16 +145,21 @@ public class PlayerLightCutState : PlayerState
     private void ReleaseLightCut()
     {
         s.anim.SetIsCharging(false);
+        s.flashController?.ClearFlash();
+        EventBus<ReliseFxEvent>.Raise(new ReliseFxEvent());
 
         s.context.IsLightCutCharging = false;
         s.context.LightCutPerformedThisFrame = false;
         s.motor.IgnorePlayerCollision(s.context.EnemyLayer, true); // 冲刺期间无敌
 
         // 消耗专注值
-        // s.character.currentFocus -= s.config.lightCutFocusCost;
-        // s.context.CurrentFocus = s.character.currentFocus;
         EventBus<FocusChangeEvent>.Raise(new FocusChangeEvent
             { isGetFous = false, changeFocusCount = s.config.lightCutFocusCost });
+    }
+
+    public void OnChargingFxSpawned()
+    {
+        fxSpawned = true;
     }
 
     public void OnLightCutAnimFinished()

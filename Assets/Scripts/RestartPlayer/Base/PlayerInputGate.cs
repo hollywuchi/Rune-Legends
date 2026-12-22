@@ -6,8 +6,18 @@ using UnityEngine;
 public sealed class PlayerInputGate
 {
     private float _freezeTimer;
+    private bool _isLocked;
 
-    public bool IsFrozen => _freezeTimer > 0f;
+    public bool IsLocked => _isLocked;
+    public bool IsFrozen => _isLocked || _freezeTimer > 0f;
+
+    /// <summary>
+    /// 持续锁定/解锁玩家输入（例如过场演出期间），与短时计时冻结相互独立
+    /// </summary>
+    public void SetLocked(bool locked)
+    {
+        _isLocked = locked;
+    }
 
     /// <summary>
     /// 冻结输入 duration 秒。可重复调用，取更长的时间
