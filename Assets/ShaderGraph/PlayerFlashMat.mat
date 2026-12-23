@@ -54,9 +54,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FlashAmount: 1
-    - _ShineProgress: 1.8
-    - _ShineStrength: 1
+    - _FlashAmount: 0
+    - _ShineProgress: -0.5
+    - _ShineStrength: 0
     - _ShineWidth: 0.6
     m_Colors:
     - _FlashColor: {r: 766.99615, g: 684.81793, b: 383.49808, a: 1}

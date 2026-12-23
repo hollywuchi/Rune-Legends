@@ -14,31 +14,45 @@ public class StartTest : MonoBehaviour
 
     [Header("镜头动画")] public PlayableDirector cameraTimeline;
 
+    [Header("触发设置")]
+    [Tooltip("玩家走进该区域后直接开启战斗（无需强制按格挡键）")]
+    public bool triggerOnPlayerEnter = true;
+
     private Character spawnedEnemyCharacter;
     private bool hasSpawnedEnemy;
+    private BoxCollider2D triggerBox;
 
     private CinemachineBrain camBrain;
 
     private void Awake()
     {
+        triggerBox = GetComponent<BoxCollider2D>();
         if (portalObject != null)
             portalObject.SetActive(false);
         if (camBrain == null)
             camBrain = Camera.main?.GetComponent<CinemachineBrain>();
     }
 
+    private void Update()
+    {
+        if (hasSpawnedEnemy || !triggerOnPlayerEnter || triggerBox == null) return;
+
+        Vector2 center = (Vector2)transform.TransformPoint(triggerBox.offset);
+        Vector2 size = Vector2.Scale(triggerBox.size, new Vector2(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y)));
+        var hit = Physics2D.OverlapBox(center, size, transform.eulerAngles.z, LayerMask.GetMask("Player"));
+        if (hit != null && hit.CompareTag("Player"))
+        {
+            StartBattle();
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player")) return;
-        var player = other.GetComponent<Player>();
-        player.inputGate.SetLocked(true);
-    }
-
-    private void OnTriggerExit2D(Collider2D other)
-    {
-        if (!other.CompareTag("Player")) return;
-        var player = other.GetComponent<Player>();
-        player.inputGate.SetLocked(false);
+        if (triggerOnPlayerEnter)
+        {
+            StartBattle();
+        }
     }
 
     private void OnEnable()
@@ -73,13 +87,20 @@ public class StartTest : MonoBehaviour
 
     private void OnLastSignCompleted()
     {
+        StartBattle();
+    }
+
+    private void StartBattle()
+    {
         if (hasSpawnedEnemy || enemyPrefab == null) return;
         hasSpawnedEnemy = true;
 
         Vector3 spawnPos = enemySpawnPoint != null ? enemySpawnPoint.position : transform.position;
         GameObject enemyObj = Instantiate(enemyPrefab, spawnPos, Quaternion.identity);
 
-        cameraTimeline.Play();
+        if (cameraTimeline != null)
+            cameraTimeline.Play();
+
         spawnedEnemyCharacter = enemyObj.GetComponentInChildren<Character>();
         if (spawnedEnemyCharacter != null)
         {
@@ -95,6 +116,7 @@ public class StartTest : MonoBehaviour
         if (portalObject != null)
             portalObject.SetActive(true);
 
-        cameraTimeline.Play();
+        if (cameraTimeline != null)
+            cameraTimeline.Play();
     }
 }

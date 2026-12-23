@@ -7,7 +7,10 @@ using UnityEngine;
 public class PlayerParryState : PlayerState
 {
     private float parryTimer;
-    private const float ParryDuration = 0.3f; // 弹反状态持续时间
+    private const float ParryDuration = 0.18f;      // 弹反状态持续时间（短促利落）
+    private const float ParryInvincibleTime = 0.24f; // 弹反成功期间无敌，防 Boss 连招/残留判定打断
+    private const float ChainParryReadyTime = 0.05f; // 弹反后极短时间即可无缝衔接下一次弹反
+    private const float CounterAttackReadyTime = 0.08f; // 弹反后可快速反击
 
     public PlayerParryState(PlayerServices s) : base(s) { }
 
@@ -15,31 +18,36 @@ public class PlayerParryState : PlayerState
     {
         base.Enter();
         s.context.IsParrying = true;
+        s.context.isParry = false;
 
-        // 播放弹反动画
-        // s.anim.TriggerParrySuccess();
-
-        // 触发弹反特效
-        // s.fxSpeaker.CreateFX(s.motor.transform.position, s.ctx.FacingDirection, ParticalEffectType.ParrySpark);
-
-        // 触发屏幕震动
+        // 弹反成功给予短暂无敌帧，防止 Boss 连续多段攻击在硬直期间直接命中
+        s.character?.SetInvincibleTime(ParryInvincibleTime);
+        s.flashController?.PlayQuickFlash(new Color(2.6f, 2.2f, 1.0f, 1f), 0.65f, 0.12f);
 
         // Hit Stop（时间冻结）
         s.motor.StartCoroutine(HitStop());
 
-        // 减少自身架势值（已在 PlayerBlockState.HandleBlockDamage 中通过 ReducePosture 处理）
-        // s.context.CurrentPosture = Mathf.Max(s.context.CurrentPosture - s.config.parryPostureRecovery, 0f);
         parryTimer = 0f;
 
-        // 冻结输入
-        s.inputGate.Freeze(ParryDuration);
-
-        Debug.Log("完美格挡！");
+        // 仅极短冻结输入，避免锁死玩家无法应对 Boss 连续招式
+        s.inputGate.Freeze(ChainParryReadyTime);
     }
 
     public override Transition LogicUpdate()
     {
         parryTimer += Time.deltaTime;
+
+        // 允许立刻衔接下一次格挡/弹反（应对 Boss 连招）
+        if (parryTimer >= ChainParryReadyTime && s.context.ConsumeBlock())
+        {
+            return new Transition(PlayerStateId.Block);
+        }
+
+        // 允许弹反后快速出刀反击
+        if (parryTimer >= CounterAttackReadyTime && s.context.ConsumeAttack())
+        {
+            return new Transition(PlayerStateId.AttackCombo1);
+        }
 
         if (parryTimer >= ParryDuration)
         {

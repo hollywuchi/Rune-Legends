@@ -6,6 +6,8 @@ public class Attack : MonoBehaviour
    private FocusSystem focusSystem;
    private Collider2D coll;
    private Player ownerPlayer;
+   private EnemyMotor ownerMotor;
+   private PostureSystem ownerPosture;
    
    [Header("攻击参数")]
    public int Damage = 1;
@@ -32,6 +34,8 @@ public class Attack : MonoBehaviour
       focusSystem = GetComponentInParent<FocusSystem>();
       coll = GetComponent<Collider2D>();
       ownerPlayer = GetComponentInParent<Player>();
+      ownerMotor = GetComponentInParent<EnemyMotor>();
+      ownerPosture = GetComponentInParent<PostureSystem>();
    }
 
    private void OnEnable()
@@ -42,6 +46,10 @@ public class Attack : MonoBehaviour
 
    private void OnTriggerEnter2D(Collider2D other)
    {
+      // 敌人已被格挡/弹反或处于破防状态时，忽略当前招式残留的攻击判定
+      if (ownerMotor != null && (ownerMotor.IsBlocked || (ownerPosture != null && ownerPosture.isBroken)))
+         return;
+
       var character = other.GetComponent<Character>();
       if(character == null) return;
 

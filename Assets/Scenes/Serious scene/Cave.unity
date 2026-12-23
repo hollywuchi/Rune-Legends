@@ -598,8 +598,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 1
-  postureDamage: 3
+  Damage: 2
+  postureDamage: 20
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -835,8 +835,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 1
-  postureDamage: 3
+  Damage: 2
+  postureDamage: 15
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -1507,7 +1507,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 12
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -1610,7 +1610,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 10
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -2512,8 +2512,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 1
-  postureDamage: 3
+  Damage: 2
+  postureDamage: 18
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -44907,10 +44907,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee4471a96c4a29d4189e1667b7a6108e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxPosture: 100
-  outOfCombatDelay: 0
-  postureDecayRate: 0
-  brokenDuration: 3
+  maxPosture: 120
+  outOfCombatDelay: 7
+  postureDecayRate: 2
+  brokenDuration: 4
   currentPosture: 0
   isBroken: 0
   OnPostureBroken:
@@ -44981,7 +44981,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4390f5b0f5c7f6549b3da84407be10af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 10
+  maxHealth: 45
   currentHealth: 0
   invincibleTime: 0.1
   isHurt: 0
@@ -46268,6 +46268,14 @@ PrefabInstance:
     - target: {fileID: 4204371177760520610, guid: 75684d2ea00896344b7bc4cb9b37ae93, type: 3}
       propertyPath: m_SortingLayerID
       value: -1452372239
+      objectReference: {fileID: 0}
+    - target: {fileID: 6186741440776092235, guid: 75684d2ea00896344b7bc4cb9b37ae93, type: 3}
+      propertyPath: PositionToGo.x
+      value: 204.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6186741440776092235, guid: 75684d2ea00896344b7bc4cb9b37ae93, type: 3}
+      propertyPath: PositionToGo.y
+      value: -51.08
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

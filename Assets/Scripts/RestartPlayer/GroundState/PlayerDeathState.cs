@@ -40,8 +40,14 @@ public class PlayerDeathState : PlayerState
     {
         // s.character.resurrectPoint = s.context.ResurrectPoint;
         
+        s.motor.StopForceMove();
+        s.motor.SetVelocity(Vector2.zero);
         s.motor.Teleport(s.context.ResurrectPoint);
         s.context.CanResurrect = false;
+        s.anim.ResetCommonTriggers();
+        s.anim.SetIsGround(true);
+        s.anim.SetVelocityY(0f);
+        s.anim.PlayIdle();
         s.anim.TriggerResurrect();
         s.inputGate.Freeze(0.5f);
         EventBus<PlayerResurrectEvent>.Raise(new PlayerResurrectEvent());

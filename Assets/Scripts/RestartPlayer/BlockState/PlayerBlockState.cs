@@ -9,6 +9,12 @@ public class PlayerBlockState : PlayerGroundState
     private bool isInParryWindow;
     private bool blockHitAnimPlayed;
     private bool isAnimFinished;
+    private float blockElapsed;
+    private GameObject lastBlockedAttacker;
+    private float lastBlockHitTime = -999f;
+    private const float SameAttackerBlockCooldown = 0.12f;
+    private const float MinParryWindowDuration = 0.22f;
+    private const float MinBlockReleaseTime = 0.12f;
     private int lastBlockClipIndex = -1;
     private int lastParryClipIndex = -1;
 
@@ -23,10 +29,14 @@ public class PlayerBlockState : PlayerGroundState
         
         s.motor.SetVelocityX(0f);
         s.context.isParry = false;
-        isInParryWindow = false;
+        // 格挡瞬间立即开启弹反窗口，消除起手延迟带来的手感割裂
+        isInParryWindow = true;
         isAnimFinished = false;
+        blockElapsed = 0f;
 
         s.context.AttackBufferTimer = 0f;
+        lastBlockedAttacker = null;
+        lastBlockHitTime = -999f;
         
         blockHitAnimPlayed = false;
 
@@ -36,10 +46,16 @@ public class PlayerBlockState : PlayerGroundState
 
     public override Transition LogicUpdate()
     {
+        blockElapsed += Time.deltaTime;
+        if (isInParryWindow && blockElapsed >= MinParryWindowDuration)
+        {
+            isInParryWindow = false;
+        }
+
         var t = base.LogicUpdate();
         if (t.HasTarget) return t;
 
-        if (s.context.isParry && isInParryWindow)
+        if (s.context.isParry)
         {
             return new Transition(PlayerStateId.Parry);
         }
@@ -47,8 +63,8 @@ public class PlayerBlockState : PlayerGroundState
         if (s.context.IsPostureBroken)
             return new Transition(PlayerStateId.PostureBroken);
 
-        // 松开格挡键 -> 退出格挡
-        if (!s.context.BlockIsHeld && isAnimFinished)
+        // 松开格挡键 -> 经过极短基础时长或动画结束后即可退出，方便快速收招/连续弹反
+        if (!s.context.BlockIsHeld && (isAnimFinished || blockElapsed >= MinBlockReleaseTime))
             return new Transition(PlayerStateId.Idle);
 
         // 离地 -> 退出格挡
@@ -86,6 +102,9 @@ public class PlayerBlockState : PlayerGroundState
 
     public void SetParryWindow(bool isActive)
     {
+        // 若仍在保底弹反窗口内，不提前关闭，避免动画帧事件过早结束弹反判定
+        if (!isActive && blockElapsed < MinParryWindowDuration)
+            return;
         isInParryWindow = isActive;
     }
 
@@ -115,6 +134,16 @@ public class PlayerBlockState : PlayerGroundState
 
     private bool HandleBlockDamage(DamageData data)
     {
+        // 防护同一攻击者的同一帧/连续帧重复触发格挡结算
+        if (data.attacker != null &&
+            data.attacker == lastBlockedAttacker &&
+            Time.time - lastBlockHitTime < SameAttackerBlockCooldown)
+        {
+            return true;
+        }
+        lastBlockedAttacker = data.attacker;
+        lastBlockHitTime = Time.time;
+
         Character attackerCharacter = data.attacker != null ? data.attacker.GetComponent<Character>() : null;
         PostureSystem attackerPosture = data.attacker != null ? data.attacker.GetComponent<PostureSystem>() : null;
 

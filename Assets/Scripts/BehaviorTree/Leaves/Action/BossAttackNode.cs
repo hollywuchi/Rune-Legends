@@ -67,6 +67,11 @@ namespace BehaviorTree.Leaves.Action
                 return BtLifeTimeState.Failure;
             }
 
+            if (context.Motor.IsBlocked || (context.PostureSystem != null && context.PostureSystem.isBroken))
+            {
+                return BtLifeTimeState.Failure;
+            }
+
             timeoutTimer -= Time.deltaTime;
 
             if (context.Motor.attackFinished || timeoutTimer <= 0f)

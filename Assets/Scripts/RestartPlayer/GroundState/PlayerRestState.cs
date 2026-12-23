@@ -16,6 +16,8 @@ public class PlayerRestState : PlayerGroundState
 
         restIdleTimer = 0f;
         s.motor.SetVelocity(Vector2.zero);
+        s.anim.ResetCommonTriggers();
+        s.anim.PlayIdle();
 
         if (s.context.StartRestDirectlySleeping)
         {
@@ -61,6 +63,7 @@ public class PlayerRestState : PlayerGroundState
     {
         restIdleTimer = 0f;
         hasTriggeredSleep = false;
+        s.anim.PlayIdle();
         s.anim.PlayBreakRest();
         s.inputGate.Freeze(s.anim.GetAnimationLength("BreakRest"));
         base.Exit();

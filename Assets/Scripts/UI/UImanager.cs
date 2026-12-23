@@ -211,6 +211,13 @@ public class UImanager : MonoBehaviour
         bar.gameObject.SetActive(!isMenu);
         SettingButton.gameObject.SetActive(!isMenu);
 
+        if (PoseUI != null)
+        {
+            if (isMenu && PoseUI.TryGetComponent<PostureLine>(out var postureLine))
+                postureLine.HideImmediate();
+            PoseUI.SetActive(!isMenu);
+        }
+
         if (isMenu)
         {
             GetBossBar()?.Hide(true);
@@ -222,6 +229,11 @@ public class UImanager : MonoBehaviour
         GameOverPanle.SetActive(false);
         mobleTouch.SetActive(false);
         GetBossBar()?.Hide(true);
+
+        if (PoseUI != null && PoseUI.TryGetComponent<PostureLine>(out var postureLine))
+        {
+            postureLine.HideImmediate();
+        }
 
         if (DemoCompletePanel != null)
         {

@@ -21,6 +21,13 @@ public class TeleportPoint : MonoBehaviour, IInteractable
     private void Awake()
     {
         anim = GetComponent<Animator>();
+
+        // 用作展示/单向出口的传送门没有目标场景，直接隐藏按键提示
+        if (SceneToGo == null && logo != null)
+        {
+            logo.DOKill();
+            logo.gameObject.SetActive(false);
+        }
     }
 
     private void Update()
@@ -71,13 +78,16 @@ public class TeleportPoint : MonoBehaviour, IInteractable
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (SceneToGo == null || !other.CompareTag("Player")) return;
         player = other.GetComponent<Player>();
         logo?.DOFade(1, 0.3f);
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
+        if (SceneToGo == null || !other.CompareTag("Player")) return;
+        if (other.GetComponent<Player>() == player)
+            player = null;
         logo?.DOFade(0, 0.3f);
     }
 }

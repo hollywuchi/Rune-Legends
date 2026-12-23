@@ -282,6 +282,8 @@ public class Player : MonoBehaviour, ISaveable
     /// <exception cref="NotImplementedException"></exception>
     private void BackToMenu()
     {
+        postureSystem?.ResetPosture();
+
         if (gameObject.transform.rotation.y == -1)
         {
             context.SetFacingDirection(1);

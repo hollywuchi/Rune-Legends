@@ -43,7 +43,7 @@ MonoBehaviour:
   parryPostureDamageToSelf: 10
   blockPostureDamage: 15
   parryPostureRecovery: 20
-  postureBrokenDuration: 2
+  postureBrokenDuration: 0.9
   hitStopDuration: 0.05
   jumpBufferTime: 0.15
   attackBufferTime: 0.2

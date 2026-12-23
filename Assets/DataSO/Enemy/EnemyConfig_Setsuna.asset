@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 127393c633f546f2ae2129c0ba10591e, type: 3}
   m_Name: EnemyConfig_Setsuna
   m_EditorClassIdentifier: 
-  maxHealth: 10
-  maxPosture: 50
+  maxHealth: 45
+  maxPosture: 120
   normalSpeed: 1.8
   chaseSpeed: 6
   loseTargetTime: 0

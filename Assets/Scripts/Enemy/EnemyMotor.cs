@@ -23,6 +23,11 @@ public class EnemyMotor : MonoBehaviour
 
     [Header("素材是否默认面向右")] public bool facingRight;
     [Header("敌人是否有霸体")] public bool hasSuperArmor;
+    [Header("被格挡击退参数")]
+    public float parryKnockbackForce = 3.5f;
+    public float blockKnockbackForce = 2f;
+    public float parryStaggerDuration = 0.65f;
+    public float blockStaggerDuration = 0.35f;
     [Header("敌人视野参数")] public Vector2 offset;
     public Vector2 checkSizeFinding;
     public float checkSizeFound;
@@ -193,13 +198,19 @@ public class EnemyMotor : MonoBehaviour
     private void HandleAttackBlocked(bool isParry, Transform playerTrans)
     {
         IsBlocked = true;
-        var backForce = isParry ? 8f : 4f;
-        blockTimer = isParry ? 0.8f : 0.5f;
+        attackFinished = true;
+
+        var backForce = isParry ? parryKnockbackForce : blockKnockbackForce;
+        blockTimer = isParry ? parryStaggerDuration : blockStaggerDuration;
 
         StopForceMove();
         rb.velocity = Vector2.zero;
-        var backDir = (transform.position - playerTrans.position).normalized;
-        rb.AddForce(new Vector2(backDir.x * backForce, 0), ForceMode2D.Impulse);
+        if (playerTrans != null)
+        {
+            float dirX = Mathf.Sign(transform.position.x - playerTrans.position.x);
+            if (Mathf.Approximately(dirX, 0f)) dirX = -FacingDir;
+            rb.AddForce(new Vector2(dirX * backForce, 0), ForceMode2D.Impulse);
+        }
     }
 
     /// <summary>

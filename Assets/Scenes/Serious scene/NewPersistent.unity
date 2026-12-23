@@ -283,8 +283,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 1
-  postureDamage: 5
+  Damage: 4
+  postureDamage: 15
   knockbackForce: 8
   shakeOnHit: 0
   shakeForce: 0
@@ -796,7 +796,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 4
   knockbackForce: 4
   shakeOnHit: 1
   shakeForce: 0.2
@@ -1917,7 +1917,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 4
   knockbackForce: 5
   shakeOnHit: 1
   shakeForce: 0.2
@@ -2607,8 +2607,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 1
-  postureDamage: 5
+  Damage: 2
+  postureDamage: 8
   knockbackForce: 9
   shakeOnHit: 1
   shakeForce: 2
@@ -3842,7 +3842,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 4
   knockbackForce: 8
   shakeOnHit: 0
   shakeForce: 0
@@ -4259,7 +4259,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 4
   knockbackForce: 8
   shakeOnHit: 0
   shakeForce: 0
@@ -6029,7 +6029,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damage: 1
-  postureDamage: 3
+  postureDamage: 4
   knockbackForce: 8
   shakeOnHit: 0
   shakeForce: 0
@@ -9054,8 +9054,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d4f9e76ca6ad8845884ef49a272720b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Damage: 8
-  postureDamage: 3
+  Damage: 2
+  postureDamage: 6
   knockbackForce: 8
   shakeOnHit: 0
   shakeForce: 0
@@ -17079,9 +17079,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxPosture: 50
-  outOfCombatDelay: 3
-  postureDecayRate: 5
-  brokenDuration: 1.5
+  outOfCombatDelay: 1.5
+  postureDecayRate: 12
+  brokenDuration: 0.9
   currentPosture: 0
   isBroken: 0
   OnPostureBroken:

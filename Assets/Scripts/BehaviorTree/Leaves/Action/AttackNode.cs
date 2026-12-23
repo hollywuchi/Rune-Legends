@@ -12,6 +12,11 @@ namespace BehaviorTree.Leaves.Action
 
         protected override BtLifeTimeState OnUpdate()
         {
+            if (context.Motor.IsBlocked || (context.PostureSystem != null && context.PostureSystem.isBroken))
+            {
+                return BtLifeTimeState.Failure;
+            }
+
             return context.Motor.attackFinished ? BtLifeTimeState.Success : BtLifeTimeState.Running;
         }
 

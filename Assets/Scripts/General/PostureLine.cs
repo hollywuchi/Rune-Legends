@@ -15,8 +15,18 @@ public class PostureLine : MonoBehaviour
 
     void Awake()
     {
-        if (spriteRenderer_Full != null) spriteRenderer_Full.color = new Color(1, 1, 1, 0);
-        if (spriteRenderer_Line != null) spriteRenderer_Line.color = new Color(1, 1, 1, 0);
+        if (spriteRenderer_Line != null)
+        {
+            spriteRenderer_Line.sortingLayerName = "forward3";
+            spriteRenderer_Line.sortingOrder = 10;
+            spriteRenderer_Line.color = new Color(1, 1, 1, 0);
+        }
+        if (spriteRenderer_Full != null)
+        {
+            spriteRenderer_Full.sortingLayerName = "forward3";
+            spriteRenderer_Full.sortingOrder = 11;
+            spriteRenderer_Full.color = new Color(1, 1, 1, 0);
+        }
     }
     void OnEnable()
     {
@@ -28,6 +38,26 @@ public class PostureLine : MonoBehaviour
     void OnDisable()
     {
         EventBus<PoseChangeEvent>.Deregister(poseChangeEventBinding);
+        HideImmediate();
+    }
+
+    public void HideImmediate()
+    {
+        if (yelloLine != null)
+        {
+            yelloLine.transform.DOKill();
+            yelloLine.transform.localScale = new Vector3(0f, 1f, 1f);
+        }
+        if (spriteRenderer_Full != null)
+        {
+            spriteRenderer_Full.DOKill();
+            spriteRenderer_Full.color = new Color(1, 1, 1, 0);
+        }
+        if (spriteRenderer_Line != null)
+        {
+            spriteRenderer_Line.DOKill();
+            spriteRenderer_Line.color = new Color(1, 1, 1, 0);
+        }
     }
 
     void OnDestroy()
